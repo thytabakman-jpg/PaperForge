@@ -2145,7 +2145,7 @@
   },
   "Could not load the PDF engine. Please refresh the page and try again.": {
     "files": [
-      "utils/helpers.ts"
+      "utils/pdf-engine-loading.ts"
     ],
     "fileCount": 1
   },
@@ -4406,7 +4406,7 @@
   },
   "Initialization Error": {
     "files": [
-      "utils/helpers.ts"
+      "utils/pdf-engine-loading.ts"
     ],
     "fileCount": 1
   },
@@ -4419,7 +4419,7 @@
   "Initializing PDF engine...": {
     "files": [
       "logic/overlay-pdf-page.ts",
-      "utils/helpers.ts"
+      "utils/pdf-engine-loading.ts"
     ],
     "fileCount": 2
   },

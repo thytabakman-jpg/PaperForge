@@ -4,7 +4,7 @@ import { pdfSocket } from '../sockets';
 import type { SocketData } from '../types';
 import { requirePdfInput, processBatch } from '../types';
 import { loadGhostscript } from '../../utils/ghostscript-dynamic-loader.js';
-import { loadPyMuPDF } from '../../utils/pymupdf-loader.js';
+import { preparePdfAInput } from '../../utils/pdfa-preprocessing.js';
 import { loadPdfDocument } from '../../utils/load-pdf-document.js';
 
 export class PdfToPdfANode extends BaseWorkflowNode {
@@ -46,14 +46,10 @@ export class PdfToPdfANode extends BaseWorkflowNode {
         let pdfBytes = input.bytes;
 
         if (preFlatten) {
-          const pymupdf = await loadPyMuPDF();
           const blob = new Blob([new Uint8Array(pdfBytes)], {
             type: 'application/pdf',
           });
-          const flattenedBlob = await pymupdf.rasterizePdf(blob, {
-            dpi: 300,
-            format: 'png',
-          });
+          const flattenedBlob = await preparePdfAInput(blob, true);
           pdfBytes = new Uint8Array(await flattenedBlob.arrayBuffer());
         }
 

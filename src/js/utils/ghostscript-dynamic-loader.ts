@@ -1,4 +1,10 @@
 import { WasmProvider } from './wasm-provider.js';
+import {
+  loadGsModule,
+  convertToPdfA,
+  convertFontsToOutlines,
+  type PdfALevel,
+} from './ghostscript-loader.js';
 import type {
   GlobalScopeWithGhostscript,
   GhostscriptDynamicInstance,
@@ -23,60 +29,83 @@ export async function loadGhostscript(): Promise<GhostscriptInterface> {
     return loadPromise;
   }
 
-  loadPromise = (async () => {
-    const baseUrl = WasmProvider.getUrl('ghostscript');
-    if (!baseUrl) {
+  const baseUrl = WasmProvider.getUrl('ghostscript');
+  if (!baseUrl) {
+    throw new Error(
+      trText(
+        'Ghostscript is not configured. Please configure it in Advanced Settings.'
+      )
+    );
+  }
+
+  const pending = (async (): Promise<GhostscriptInterface> => {
+    try {
+      await loadGsModule();
+      return {
+        async convertToPDFA(pdfBuffer, profile) {
+          const bytes = await convertToPdfA(new Uint8Array(pdfBuffer), profile as PdfALevel);
+          return new Uint8Array(bytes).buffer;
+        },
+        async fontToOutline(pdfBuffer) {
+          const bytes = await convertFontsToOutlines(new Uint8Array(pdfBuffer));
+          return new Uint8Array(bytes).buffer;
+        },
+      };
+    } catch {
+      // Custom providers can still supply the original global wrapper API.
+      return loadLegacyGhostscript(baseUrl);
+    }
+  })();
+  loadPromise = pending;
+  try {
+    const instance = await pending;
+    if (loadPromise === pending) cachedGS = instance;
+    return instance;
+  } finally {
+    if (loadPromise === pending) loadPromise = null;
+  }
+}
+
+async function loadLegacyGhostscript(baseUrl: string): Promise<GhostscriptInterface> {
+  const normalizedUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+
+  try {
+    const wrapperUrl = `${normalizedUrl}gs.js`;
+
+    await loadScript(wrapperUrl);
+
+    const globalScope = (
+      typeof globalThis !== 'undefined' ? globalThis : window
+    ) as typeof globalThis & GlobalScopeWithGhostscript;
+
+    if (typeof globalScope.loadGS === 'function') {
+      const instance = await globalScope.loadGS({
+        baseUrl: normalizedUrl,
+      });
+      return instance as unknown as GhostscriptInterface;
+    } else if (typeof globalScope.GhostscriptWASM === 'function') {
+      const instance: GhostscriptDynamicInstance =
+        new globalScope.GhostscriptWASM(normalizedUrl);
+      await instance.init?.();
+      return instance as unknown as GhostscriptInterface;
+    } else {
       throw new Error(
         trText(
-          'Ghostscript is not configured. Please configure it in Advanced Settings.'
+          'Ghostscript wrapper did not expose expected interface. Expected loadGS() or GhostscriptWASM class.'
         )
       );
     }
 
-    const normalizedUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-
-    try {
-      const wrapperUrl = `${normalizedUrl}gs.js`;
-
-      await loadScript(wrapperUrl);
-
-      const globalScope = (
-        typeof globalThis !== 'undefined' ? globalThis : window
-      ) as typeof globalThis & GlobalScopeWithGhostscript;
-
-      if (typeof globalScope.loadGS === 'function') {
-        const instance = await globalScope.loadGS({
-          baseUrl: normalizedUrl,
-        });
-        cachedGS = instance as unknown as GhostscriptInterface;
-      } else if (typeof globalScope.GhostscriptWASM === 'function') {
-        const instance: GhostscriptDynamicInstance =
-          new globalScope.GhostscriptWASM(normalizedUrl);
-        await instance.init?.();
-        cachedGS = instance as unknown as GhostscriptInterface;
-      } else {
-        throw new Error(
-          trText(
-            'Ghostscript wrapper did not expose expected interface. Expected loadGS() or GhostscriptWASM class.'
-          )
-        );
-      }
-
-      return cachedGS;
-    } catch (error: unknown) {
-      loadPromise = null;
-      const msg = error instanceof Error ? error.message : String(error);
-      throw new Error(
-        trText('Failed to load Ghostscript from {{normalizedUrl}}: {{msg}}', {
-          normalizedUrl,
-          msg,
-        }),
-        { cause: error }
-      );
-    }
-  })();
-
-  return loadPromise;
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      trText('Failed to load Ghostscript from {{normalizedUrl}}: {{msg}}', {
+        normalizedUrl,
+        msg,
+      }),
+      { cause: error }
+    );
+  }
 }
 
 function loadScript(url: string): Promise<void> {
@@ -92,8 +121,10 @@ function loadScript(url: string): Promise<void> {
     script.async = true;
 
     script.onload = () => resolve();
-    script.onerror = () =>
+    script.onerror = () => {
+      script.remove();
       reject(new Error(trText('Failed to load script: {{url}}', { url })));
+    };
 
     document.head.appendChild(script);
   });

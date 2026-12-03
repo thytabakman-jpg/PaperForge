@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Separate formatting, file I/O, HTML safety and PDF engine loading responsibilities while preserving the legacy helper exports. Share PDF/A preprocessing across standalone, batch and workflow conversion; prefer the common Ghostscript engine and retain legacy provider compatibility. Prevent concurrent qpdf initialization and permit retry after failure.
+
 - Isolate Ghostscript conversion temporary files, share raw engine initialization, and guarantee cleanup after failed writes, output reads, or ICC loading. Centralize the existing general page-range policy while retaining its compatibility export.
 
 - Route standalone PDF repair and workflow repair through the shared isolated qpdf lifecycle; retain lenient warning recovery and strict workflow error propagation. Add regression checks for both policies.

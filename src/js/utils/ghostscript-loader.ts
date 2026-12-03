@@ -57,10 +57,11 @@ export async function loadGsModule(): Promise<GhostscriptModule> {
       return cachedGsModule;
     });
   }
+  const pending = gsLoadPromise;
   try {
-    return await gsLoadPromise;
+    return await pending;
   } finally {
-    gsLoadPromise = null;
+    if (gsLoadPromise === pending) gsLoadPromise = null;
   }
 }
 
@@ -387,7 +388,7 @@ async function addPageGroupDictionaries(
 }
 
 export async function convertFileToPdfA(
-  file: File,
+  file: Blob,
   level: PdfALevel = 'PDF/A-2b',
   onProgress?: (msg: string) => void
 ): Promise<Blob> {

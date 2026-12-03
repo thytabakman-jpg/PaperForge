@@ -9,8 +9,8 @@ import {
 import { state } from '../state.js';
 import { createIcons, icons } from 'lucide';
 import { convertFileToPdfA, type PdfALevel } from '../utils/ghostscript-loader';
-import { loadPyMuPDF, isPyMuPDFAvailable } from '../utils/pymupdf-loader.js';
-import type { PyMuPDFInstance } from '@/types';
+import { isPyMuPDFAvailable } from '../utils/pymupdf-loader.js';
+import { preparePdfAInput } from '../utils/pdfa-preprocessing.js';
 import { showWasmRequiredDialog } from '../utils/wasm-provider.js';
 import { batchDecryptIfNeeded } from '../utils/password-prompt.js';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
@@ -124,38 +124,22 @@ onPageReady(() => {
 
       state.files = await batchDecryptIfNeeded(state.files);
 
+      const preFlattenCheckbox = document.getElementById(
+        'pre-flatten'
+      ) as HTMLInputElement;
+      const preFlatten = preFlattenCheckbox?.checked || false;
+      if (preFlatten && !isPyMuPDFAvailable()) {
+        showWasmRequiredDialog('pymupdf');
+        return;
+      }
+      const prepare = (file: File) => {
+        if (preFlatten) showLoader('Pre-flattening PDF...');
+        return preparePdfAInput(file, preFlatten);
+      };
+
       if (state.files.length === 1) {
         const originalFile = state.files[0];
-        const preFlattenCheckbox = document.getElementById(
-          'pre-flatten'
-        ) as HTMLInputElement;
-        const shouldPreFlatten = preFlattenCheckbox?.checked || false;
-
-        let fileToConvert = originalFile;
-
-        // Pre-flatten using PyMuPDF rasterization if checkbox is checked
-        if (shouldPreFlatten) {
-          if (!isPyMuPDFAvailable()) {
-            showWasmRequiredDialog('pymupdf');
-            return;
-          }
-
-          showLoader('Pre-flattening PDF...');
-          const pymupdf = await loadPyMuPDF();
-
-          // Rasterize PDF to images and back to PDF (300 DPI for quality)
-          const flattenedBlob = await (pymupdf as PyMuPDFInstance).rasterizePdf(
-            originalFile,
-            {
-              dpi: 300,
-              format: 'png',
-            }
-          );
-
-          fileToConvert = new File([flattenedBlob], originalFile.name, {
-            type: 'application/pdf',
-          });
-        }
+        const fileToConvert = await prepare(originalFile);
 
         showLoader('Initializing Ghostscript...');
 
@@ -196,7 +180,8 @@ onPageReady(() => {
             })
           );
 
-          const convertedBlob = await convertFileToPdfA(file, level, (msg) =>
+          const fileToConvert = await prepare(file);
+          const convertedBlob = await convertFileToPdfA(fileToConvert, level, (msg) =>
             showLoader(msg)
           );
 
