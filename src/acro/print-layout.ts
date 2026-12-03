@@ -17,6 +17,7 @@ import {
   degrees,
   rgb,
 } from 'pdf-lib';
+import { parsePrintPageRange as parsePageRange } from '../js/utils/page-ranges';
 
 /** Paper sizes in points (portrait) */
 export const PAPERS = {
@@ -113,29 +114,7 @@ const GUTTER = 6;
 
 /** "1-3, 5, 8-6" -> [1, 2, 3, 5, 8, 7, 6] (1-based, in the order given);
  *  throws a RangeError saying what's wrong */
-export function parsePageRange(text: string, total: number): number[] {
-  const out: number[] = [];
-  const parts = text.split(',').map((p) => p.trim());
-  if (!parts.some(Boolean))
-    throw new RangeError('Enter the pages to print, like 1-3, 5');
-  for (const part of parts) {
-    if (!part) continue;
-    const m = /^(\d+)\s*(?:-\s*(\d+))?$/.exec(part);
-    if (!m) throw new RangeError(`"${part}" isn't a page or a range, like 1-3`);
-    const a = Number(m[1]);
-    const b = m[2] === undefined ? a : Number(m[2]);
-    for (const n of [a, b])
-      if (n < 1 || n > total)
-        throw new RangeError(
-          total === 1
-            ? 'This document has 1 page'
-            : `Pages go from 1 to ${total}`
-        );
-    const step = a <= b ? 1 : -1;
-    for (let n = a; n !== b + step; n += step) out.push(n);
-  }
-  return out;
-}
+export { parsePageRange };
 
 /** The pages to print (1-based), in order */
 export function choosePages(

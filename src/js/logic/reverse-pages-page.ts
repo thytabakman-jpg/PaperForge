@@ -1,7 +1,7 @@
 import { showLoader, hideLoader, showAlert } from '../ui.js';
 import { downloadFile, formatBytes } from '../utils/helpers.js';
 import { createIcons, icons } from 'lucide';
-import { PDFDocument as PDFLibDocument } from 'pdf-lib';
+import { reversePdfDocument } from '../utils/pdf-operations.js';
 import JSZip from 'jszip';
 import { deduplicateFileName } from '../utils/deduplicate-filename.js';
 import { batchDecryptIfNeeded } from '../utils/password-prompt.js';
@@ -84,17 +84,7 @@ async function reverseSingleFile(file: File): Promise<Uint8Array> {
   const arrayBuffer = await file.arrayBuffer();
   const pdfDoc = await loadPdfDocument(arrayBuffer);
 
-  const newPdf = await PDFLibDocument.create();
-  const pageCount = pdfDoc.getPageCount();
-  const reversedIndices = Array.from({ length: pageCount }, function (_, i) {
-    return pageCount - 1 - i;
-  });
-
-  const copiedPages = await newPdf.copyPages(pdfDoc, reversedIndices);
-  copiedPages.forEach(function (page) {
-    newPdf.addPage(page);
-  });
-
+  const newPdf = await reversePdfDocument(pdfDoc);
   return newPdf.save();
 }
 

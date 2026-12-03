@@ -1,7 +1,8 @@
 import { showLoader, hideLoader, showAlert } from '../ui.js';
 import { downloadFile, formatBytes } from '../utils/helpers.js';
 import { createIcons, icons } from 'lucide';
-import { PDFDocument as PDFLibDocument, degrees } from 'pdf-lib';
+import type { PDFDocument as PDFLibDocument } from 'pdf-lib';
+import { rotatePdfDocument } from '../utils/pdf-operations.js';
 import {
   renderPagesProgressively,
   cleanupLazyRendering,
@@ -267,52 +268,7 @@ async function applyRotations() {
   showLoader('Applying rotations...');
 
   try {
-    const pageCount = pageState.pdfDoc.getPageCount();
-    const newPdfDoc = await PDFLibDocument.create();
-
-    for (let i = 0; i < pageCount; i++) {
-      const rotation = pageState.rotations[i] || 0;
-      const originalPage = pageState.pdfDoc.getPage(i);
-      const currentRotation = originalPage.getRotation().angle;
-      const totalRotation = currentRotation + rotation;
-
-      if (totalRotation % 90 === 0) {
-        const [copiedPage] = await newPdfDoc.copyPages(pageState.pdfDoc, [i]);
-        copiedPage.setRotation(degrees(totalRotation));
-        newPdfDoc.addPage(copiedPage);
-      } else {
-        const embeddedPage = await newPdfDoc.embedPage(originalPage);
-        const { width, height } = embeddedPage.scale(1);
-
-        const angleRad = (totalRotation * Math.PI) / 180;
-        const absCos = Math.abs(Math.cos(angleRad));
-        const absSin = Math.abs(Math.sin(angleRad));
-
-        const newWidth = width * absCos + height * absSin;
-        const newHeight = width * absSin + height * absCos;
-
-        const newPage = newPdfDoc.addPage([newWidth, newHeight]);
-
-        const x =
-          newWidth / 2 -
-          ((width / 2) * Math.cos(angleRad) -
-            (height / 2) * Math.sin(angleRad));
-        const y =
-          newHeight / 2 -
-          ((width / 2) * Math.sin(angleRad) +
-            (height / 2) * Math.cos(angleRad));
-
-        newPage.drawPage(embeddedPage, {
-          x,
-          y,
-          width,
-          height,
-          rotate: degrees(totalRotation),
-        });
-      }
-    }
-
-    const rotatedPdfBytes = await newPdfDoc.save();
+    const rotatedPdfBytes = await rotatePdfDocument(pageState.pdfDoc, pageState.rotations);
     downloadFile(
       new Blob([new Uint8Array(rotatedPdfBytes)], { type: 'application/pdf' }),
       pageState.file.name

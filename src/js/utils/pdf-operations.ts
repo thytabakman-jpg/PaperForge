@@ -33,57 +33,26 @@ export async function rotatePdfUniform(
   pdfBytes: Uint8Array,
   angle: number
 ): Promise<Uint8Array> {
-  const srcDoc = await loadPdfDocument(pdfBytes);
-  const newPdfDoc = await PDFDocument.create();
-  const pageCount = srcDoc.getPageCount();
-
-  for (let i = 0; i < pageCount; i++) {
-    const originalPage = srcDoc.getPage(i);
-    const currentRotation = originalPage.getRotation().angle;
-    const totalRotation = currentRotation + angle;
-
-    if (totalRotation % 90 === 0) {
-      const [copiedPage] = await newPdfDoc.copyPages(srcDoc, [i]);
-      copiedPage.setRotation(degrees(totalRotation));
-      newPdfDoc.addPage(copiedPage);
-    } else {
-      const embeddedPage = await newPdfDoc.embedPage(originalPage);
-      const { width, height } = embeddedPage.scale(1);
-      const angleRad = (totalRotation * Math.PI) / 180;
-      const absCos = Math.abs(Math.cos(angleRad));
-      const absSin = Math.abs(Math.sin(angleRad));
-      const newWidth = width * absCos + height * absSin;
-      const newHeight = width * absSin + height * absCos;
-      const newPage = newPdfDoc.addPage([newWidth, newHeight]);
-      const x =
-        newWidth / 2 -
-        ((width / 2) * Math.cos(angleRad) - (height / 2) * Math.sin(angleRad));
-      const y =
-        newHeight / 2 -
-        ((width / 2) * Math.sin(angleRad) + (height / 2) * Math.cos(angleRad));
-      newPage.drawPage(embeddedPage, {
-        x,
-        y,
-        width,
-        height,
-        rotate: degrees(totalRotation),
-      });
-    }
-  }
-
-  return new Uint8Array(await newPdfDoc.save());
+  return rotatePdfDocument(await loadPdfDocument(pdfBytes), angle);
 }
 
 export async function rotatePdfPages(
   pdfBytes: Uint8Array,
   rotations: number[]
 ): Promise<Uint8Array> {
-  const srcDoc = await loadPdfDocument(pdfBytes);
+  return rotatePdfDocument(await loadPdfDocument(pdfBytes), rotations);
+}
+
+/** One rotation implementation for uniform, per-page and custom-angle tools. */
+export async function rotatePdfDocument(
+  srcDoc: PDFDocument,
+  rotations: number | number[]
+): Promise<Uint8Array> {
   const newPdfDoc = await PDFDocument.create();
   const pageCount = srcDoc.getPageCount();
 
   for (let i = 0; i < pageCount; i++) {
-    const rotation = rotations[i] || 0;
+    const rotation = typeof rotations === 'number' ? rotations : rotations[i] || 0;
     const originalPage = srcDoc.getPage(i);
     const currentRotation = originalPage.getRotation().angle;
     const totalRotation = currentRotation + rotation;
@@ -120,6 +89,16 @@ export async function rotatePdfPages(
   return new Uint8Array(await newPdfDoc.save());
 }
 
+/** Reverse pages while keeping the result document available to workflow callers. */
+export async function reversePdfDocument(srcDoc: PDFDocument): Promise<PDFDocument> {
+  const newDoc = await PDFDocument.create();
+  const pageCount = srcDoc.getPageCount();
+  const reversedIndices = Array.from({ length: pageCount }, (_, i) => pageCount - 1 - i);
+  const copiedPages = await newDoc.copyPages(srcDoc, reversedIndices);
+  copiedPages.forEach((page) => newDoc.addPage(page));
+  return newDoc;
+}
+
 export async function deletePdfPages(
   pdfBytes: Uint8Array,
   pagesToDelete: Set<number>
@@ -143,47 +122,7 @@ export async function deletePdfPages(
   return new Uint8Array(await newPdf.save());
 }
 
-export function parsePageRange(rangeStr: string, totalPages: number): number[] {
-  const indices: Set<number> = new Set();
-  const parts = rangeStr.split(',').map((s) => s.trim());
-
-  for (const part of parts) {
-    if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-');
-      const start = Math.max(1, parseInt(startStr, 10) || 1);
-      const end = Math.min(totalPages, parseInt(endStr, 10) || totalPages);
-      for (let i = start; i <= end; i++) {
-        indices.add(i - 1);
-      }
-    } else {
-      const page = parseInt(part, 10);
-      if (page >= 1 && page <= totalPages) {
-        indices.add(page - 1);
-      }
-    }
-  }
-
-  return Array.from(indices).sort((a, b) => a - b);
-}
-
-export function parseDeletePages(str: string, totalPages: number): Set<number> {
-  const pages = new Set<number>();
-  const parts = str.split(',').map((s) => s.trim());
-
-  for (const part of parts) {
-    if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-');
-      const start = Math.max(1, parseInt(startStr, 10) || 1);
-      const end = Math.min(totalPages, parseInt(endStr, 10) || totalPages);
-      for (let i = start; i <= end; i++) pages.add(i);
-    } else {
-      const page = parseInt(part, 10);
-      if (page >= 1 && page <= totalPages) pages.add(page);
-    }
-  }
-
-  return pages;
-}
+export { parsePageRange, parseDeletePages } from './page-ranges.js';
 
 export interface TileLayoutOptions {
   pageWidth: number;

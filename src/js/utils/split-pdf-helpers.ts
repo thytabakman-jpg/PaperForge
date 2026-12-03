@@ -2,43 +2,7 @@ import type { QpdfInstanceExtended } from '@/types';
 
 import { trText } from '../i18n/i18n.js';
 
-export function parseRangeGroups(
-  input: string,
-  totalPages: number
-): { groups: number[][]; indices: number[] } {
-  const groups: number[][] = [];
-  const indices: number[] = [];
-
-  for (const range of input.split(',')) {
-    const trimmedRange = range.trim();
-    if (!trimmedRange) continue;
-
-    const groupIndices: number[] = [];
-    if (trimmedRange.includes('-')) {
-      const [start, end] = trimmedRange.split('-').map(Number);
-      if (
-        isNaN(start) ||
-        isNaN(end) ||
-        start < 1 ||
-        end > totalPages ||
-        start > end
-      )
-        continue;
-      for (let i = start; i <= end; i++) groupIndices.push(i - 1);
-    } else {
-      const pageNum = Number(trimmedRange);
-      if (isNaN(pageNum) || pageNum < 1 || pageNum > totalPages) continue;
-      groupIndices.push(pageNum - 1);
-    }
-
-    if (groupIndices.length > 0) {
-      groups.push(groupIndices);
-      indices.push(...groupIndices);
-    }
-  }
-
-  return { groups, indices };
-}
+export { parseRangeGroups } from './page-ranges.js';
 
 export function evenOddIndices(
   choice: 'even' | 'odd',

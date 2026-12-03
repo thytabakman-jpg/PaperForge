@@ -3,7 +3,7 @@ import { BaseWorkflowNode } from './base-node';
 import { pdfSocket } from '../sockets';
 import type { SocketData } from '../types';
 import { requirePdfInput, processBatch } from '../types';
-import { PDFDocument } from 'pdf-lib';
+import { reversePdfDocument } from '../../utils/pdf-operations';
 import { loadPdfDocument } from '../../utils/load-pdf-document.js';
 
 export class ReversePagesNode extends BaseWorkflowNode {
@@ -25,14 +25,7 @@ export class ReversePagesNode extends BaseWorkflowNode {
     return {
       pdf: await processBatch(pdfInputs, async (input) => {
         const srcDoc = await loadPdfDocument(input.bytes);
-        const pageCount = srcDoc.getPageCount();
-        const newDoc = await PDFDocument.create();
-        const reversedIndices = Array.from(
-          { length: pageCount },
-          (_, i) => pageCount - 1 - i
-        );
-        const copiedPages = await newDoc.copyPages(srcDoc, reversedIndices);
-        copiedPages.forEach((page) => newDoc.addPage(page));
+        const newDoc = await reversePdfDocument(srcDoc);
         const pdfBytes = await newDoc.save();
         return {
           type: 'pdf',

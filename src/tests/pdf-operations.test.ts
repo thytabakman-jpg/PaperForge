@@ -7,8 +7,11 @@ import {
   deletePdfPages,
   rotatePdfUniform,
   rotatePdfPages,
+  rotatePdfDocument,
+  reversePdfDocument,
 } from '../js/utils/pdf-operations';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, degrees } from 'pdf-lib';
+import { parsePrintPageRange, parseRangeGroups } from '../js/utils/page-ranges';
 
 async function createTestPdf(pageCount: number): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -268,5 +271,45 @@ describe('pdf-operations', () => {
       expect(doc.getPage(0).getRotation().angle).toBe(0);
       expect(doc.getPage(1).getRotation().angle).toBe(0);
     });
+  });
+});
+
+describe('shared PDF operation contracts', () => {
+  it('retains original document and page order when reversing', async () => {
+    const doc = await PDFDocument.create();
+    for (const width of [100, 200, 300]) doc.addPage([width, 400]);
+    const reversed = await reversePdfDocument(doc);
+    const reopened = await PDFDocument.load(await reversed.save());
+    expect(reopened.getPages().map((p) => p.getWidth())).toEqual([300, 200, 100]);
+    expect(doc.getPages().map((p) => p.getWidth())).toEqual([100, 200, 300]);
+  });
+
+  it('preserves existing rotation and custom-angle geometry', async () => {
+    const doc = await PDFDocument.create();
+    const first = doc.addPage([200, 100]);
+    first.setRotation(degrees(90));
+    const second = doc.addPage([200, 100]);
+    second.drawRectangle({ x: 10, y: 10, width: 20, height: 20 });
+    const result = await PDFDocument.load(await rotatePdfDocument(doc, [90, 45]));
+    expect(result.getPage(0).getRotation().angle).toBe(180);
+    expect(result.getPage(1).getWidth()).toBeCloseTo(300 / Math.sqrt(2), 5);
+    expect(result.getPage(1).getHeight()).toBeCloseTo(300 / Math.sqrt(2), 5);
+    expect(first.getRotation().angle).toBe(90);
+  });
+
+  it('uniform and per-page entry points give the same rotations', async () => {
+    const bytes = await createTestPdf(2);
+    const a = await PDFDocument.load(await rotatePdfUniform(bytes, 90));
+    const b = await PDFDocument.load(await rotatePdfPages(bytes, [90, 90]));
+    expect(a.getPages().map((p) => p.getRotation().angle))
+      .toEqual(b.getPages().map((p) => p.getRotation().angle));
+  });
+
+  it('retains each page-selection policy rather than forcing uniform semantics', () => {
+    expect(parsePageRange('4,2,4,1-3', 5)).toEqual([0, 1, 2, 3]);
+    expect([...parseDeletePages('4,2,4,1-3', 5)]).toEqual([4, 2, 1, 3]);
+    expect(parseRangeGroups('4,1-2,4', 5)).toEqual({ groups: [[3], [0, 1], [3]], indices: [3, 0, 1, 3] });
+    expect(parsePrintPageRange('4-2,1,1', 5)).toEqual([4, 3, 2, 1, 1]);
+    expect(() => parsePrintPageRange('0', 5)).toThrow(RangeError);
   });
 });

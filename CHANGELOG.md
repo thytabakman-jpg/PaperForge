@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Centralize uniform, per-page and custom-angle PDF rotation; reuse one page-reversal operation across individual and workflow tools. Centralize page-range policies without changing their indexing, ordering or validation. Add regression coverage for the shared operations.
+
 - Separate external file monitoring and recent-document state from the Electron controller. Cancel stale notifications and taskbar updates, handle unnamed filesystem events, and protect recent history from partial writes. Add eleven focused regression tests.
 
 - Prevent overlapping recovery saves and discards from leaving stale documents; keep PDF and metadata updates ordered and preserve recent recovery pairs during expiry. Extract recovery storage from the desktop controller and add six regression tests.
