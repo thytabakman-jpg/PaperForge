@@ -47,6 +47,9 @@ jobs:
       - name: Verify shared PDF.js asset contract
         run: node --test scripts/pdfjs-shared-assets.test.mjs
 
+      - name: Verify static asset compression contract
+        run: node --test scripts/compress-static-assets.test.mjs
+
   # The File Explorer thumbnail provider (desktop/native/win-thumbnails):
   # builds it and renders real PDFs through it the way Explorer does
   windows-thumbnails:
