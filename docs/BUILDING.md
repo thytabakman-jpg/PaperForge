@@ -1,20 +1,8 @@
-# Building, testing and releasing Paperwing
+# Building, testing and releasing PaperForge
 
 ## Repository layout
 
-Paperwing is a fork of [BentoPDF](https://github.com/alam00000/bentopdf) that keeps BentoPDF's code
-untouched and adds three layers on top:
-
-| Path                     | What it is                                                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/`, `public/`, …     | **BentoPDF** — the 100+ tool pages and all PDF processing (upstream code)                                                                    |
-| `app.html`, `src/acro/`  | **Paperwing workspace** — tabs, Home, All tools, document view, shortcuts, preferences                                                       |
-| `src/reskin/`, `reskin/` | **Integration layer** — Acrobat-style light/dark theme for every tool page, frame embedding, a Vite plugin that injects it all at build time |
-| `desktop/`               | **Electron app** — window, `app://` protocol, file associations, native dialogs, packaging                                                   |
-
-Paperwing modifies upstream code as little as possible: `vite.config.ts` (two lines registering
-`reskin/vite-plugin-reskin.ts`) plus a few security fixes. Every change is listed in
-[UPSTREAM-PATCHES.md](UPSTREAM-PATCHES.md); check it when merging a new BentoPDF release.
+PaperForge inherits the Paperwing desktop workspace and BentoPDF processing layers. See [Architecture](ARCHITECTURE.md) for the current responsibility map. Retain upstream compatibility and check [upstream patches](UPSTREAM-PATCHES.md) when integrating changes.
 
 ## Prerequisites
 
@@ -31,8 +19,8 @@ cd desktop && npm ci   # desktop shell
 
 | Command (in `desktop/`) | What it does                                          |
 | ----------------------- | ----------------------------------------------------- |
-| `npm run dev`           | Build the web app into `../dist` and launch Paperwing |
-| `npm start`             | Launch Paperwing using the existing `../dist` build   |
+| `npm run dev`           | Build the web app into `../dist` and launch PaperForge |
+| `npm start`             | Launch PaperForge using the existing `../dist` build   |
 | `npm run build:web`     | Build only the web app (Vite, simple mode)            |
 
 For fast UI work you can also run the Vite dev server from the repository root and open the
@@ -161,8 +149,8 @@ cd desktop && npm run build:web && npm run docs:screenshots:desktop   # or only 
 
 | Command (in `desktop/`) | Output in `desktop/release/`                                           |
 | ----------------------- | ---------------------------------------------------------------------- |
-| `npm run dist:win`      | `Paperwing-Setup-<v>-x64.exe` and `Paperwing-Portable-<v>-win-x64.zip` |
-| `npm run dist:mac`      | `Paperwing-<v>-mac-arm64.dmg` and `…-mac-x64.dmg` (must run on macOS)  |
+| `npm run dist:win`      | `PaperForge-Setup-<v>-x64.exe` and `PaperForge-Portable-<v>-win-x64.zip` |
+| `npm run dist:mac`      | `PaperForge-<v>-mac-arm64.dmg` and `…-mac-x64.dmg` (must run on macOS)  |
 | `npm run pack`          | Unpacked app folder only, for quick checks                             |
 
 Packaging is configured in `desktop/electron-builder.yml`. The app icons are generated from
@@ -173,13 +161,7 @@ changing the SVG.
 
 ### Keeping the download small
 
-- **LibreOffice is downloaded on demand.** `soffice.wasm.gz` and `soffice.data.gz` (~77 MB) are
-  left out of the package. `npm run build:web` writes `desktop/engines.json` with their sizes,
-  SHA-256 hashes and a release tag derived from their content (`engine-libreoffice-<hash>`). When a
-  tool first asks for them, `main.cjs` downloads them from that release on GitHub, verifies the hash
-  and caches them in the user data folder. The release workflow uploads them automatically.
-  To test against a local copy, serve `public/libreoffice-wasm/` and start the app with
-  `PAPERWING_ENGINE_BASE=http://localhost:<port>`.
+- **LibreOffice is bundled.** Desktop packaging retains the compressed engine assets; the Windows release workflow checks that both are present. The inherited verified on-demand mechanism remains available for missing assets; preserve the engine manifest and existing release compatibility.
 - **The other engines are bundled.** PyMuPDF, Ghostscript and coherentpdf (from the
   `@bentopdf/pymupdf-wasm`, `@bentopdf/gs-wasm` and `coherentpdf` packages) are copied into
   `dist/engines/` by `build-web.mjs`, so the tools that use them work offline. So is OCR: the
@@ -219,8 +201,7 @@ In GitHub Actions, add these as repository secrets and expose them as environmen
 4. The **Release desktop apps** workflow builds Windows and macOS on GitHub's runners (about
    15–25 minutes) and creates a **draft release** with all installers and a `SHA256SUMS.txt`.
    It also publishes the LibreOffice engine files to an `engine-libreoffice-<hash>` pre-release
-   if that engine version hasn't been published yet. Leave that pre-release in place: installed
-   apps download from it.
+   if that engine version hasn't been published yet. Leave that pre-release in place: older or fallback clients can use it.
 5. Open the draft on GitHub, check the notes and assets, and click **Publish release**.
 
 The in-app update check compares against the latest _published_ release of the repository set in
