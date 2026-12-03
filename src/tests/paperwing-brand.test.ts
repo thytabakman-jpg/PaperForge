@@ -24,7 +24,7 @@ describe("PaperForge's name in BentoPDF's pages and code", () => {
 
   it('only touches the lines that have the name', () => {
     const text = 'a\n© BentoPDF\nBentoPDF tools\nb';
-    expect(rebrand(text)).toBe('a\n© BentoPDF\nPaperwing tools\nb');
+    expect(rebrand(text)).toBe('a\n© BentoPDF\nPaperForge tools\nb');
   });
 
   it('renames the files the tools save', () => {
