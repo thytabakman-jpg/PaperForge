@@ -657,7 +657,7 @@ const hmenu = await page.evaluate(() =>
   )
 );
 check(
-  hmenu[0] === 'Download Paperwing 9.9.9',
+  hmenu[0] === 'Download PaperForge 9.9.9',
   `Help menu after "Later": ${hmenu.slice(0, 2).join(' | ')}`
 );
 await page.keyboard.press('Escape');

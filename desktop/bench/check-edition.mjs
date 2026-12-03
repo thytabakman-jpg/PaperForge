@@ -244,7 +244,7 @@ for (const theme of ['light', 'dark']) {
   await sleep(300);
   await page.evaluate(() =>
     [...document.querySelectorAll('.menu-item')]
-      .find((m) => m.textContent.trim().startsWith('About Paperwing'))
+      .find((m) => m.textContent.trim().startsWith('About PaperForge'))
       ?.click()
   );
   await page.waitForSelector('.dlg-about', { timeout: 5000 });
@@ -320,19 +320,20 @@ for (const theme of ['light', 'dark']) {
       : `the panel is frosted glass (${about.glass})`
   );
   check(
-    about.title === 'About Paperwing',
-    'the dialog is still named "About Paperwing"'
+    about.title === 'About PaperForge',
+    'the dialog is still named "About PaperForge"'
   );
   check(
     /Version \d/.test(about.text) &&
-      /Built on BentoPDF/.test(about.text) &&
+      /Built on Paperwing and BentoPDF/.test(about.text) &&
       /GNU AGPL-3\.0/.test(about.text),
     'version, the BentoPDF credit and the licence are there'
   );
   check(
     [
       'BentoPDF',
-      'paperwingapp.com',
+      'Paperwing',
+      'Project website',
       'Source code',
       'Third-party notices',
     ].every((l) => about.links.includes(l)),

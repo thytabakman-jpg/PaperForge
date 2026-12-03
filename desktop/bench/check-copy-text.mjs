@@ -137,6 +137,8 @@ const toasts = () =>
 // A highlight made in another app: no text noted with it
 const PHRASE = 'Scope of work';
 check(!!(await markUp(PHRASE, 9)), 'a highlight is made and selected');
+// Inspect the selected annotation menu before the copy shortcut can dismiss it.
+check(await menuButton(), 'its menu offers Copy text');
 await copyKey();
 check(
   (await lastCopy())?.replace(/\s+/g, ' ').trim() === PHRASE,
@@ -148,7 +150,6 @@ check(
   'and says so',
   await toasts()
 );
-check(await menuButton(), 'its menu offers Copy text');
 
 // Made from a selection: the text noted with it
 await markUp('Timeline', 9, 'Noted when it was made');

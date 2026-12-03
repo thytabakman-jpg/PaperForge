@@ -180,14 +180,7 @@ if (win) {
     JSON.stringify(recent?.map((p) => p.slice(root.length)))
   );
 }
-const mainSrc = readFileSync(new URL('../main.cjs', import.meta.url), 'utf8');
-const hintsSrc = mainSrc.slice(
-  mainSrc.indexOf('function folderHints'),
-  mainSrc.indexOf('function updateJumpList')
-);
-const jumpHints = new Function('path', `${hintsSrc}; return folderHints;`)(
-  require('node:path')
-);
+const { folderHints: jumpHints } = require('../recent-documents.cjs');
 const hints = jumpHints([C, B, A]);
 check(
   JSON.stringify(hints) === JSON.stringify(['', 'Globex', 'Acme Corp']),

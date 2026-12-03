@@ -8,7 +8,6 @@ import '@phosphor-icons/web/duotone';
 import './dropdowns';
 import { icon, toolIcon, type IconName } from './icons';
 import {
-  allToolGroups,
   convertTools,
   editTools,
   enableScanning,
@@ -16,6 +15,7 @@ import {
   quickTools,
   recommendedTools,
   signTools,
+  searchTools,
   toolForFile,
   groups as catalogGroups,
   type AppTool,
@@ -4380,22 +4380,6 @@ $('#download-btn').addEventListener('click', async () => {
 // In the desktop app the copy goes through a save dialog: nothing is
 // downloaded, and "Download" made people think files went to a server
 if (desktop) $('#download-btn').textContent = 'Save a copy';
-
-function searchTools(q: string): AppTool[] {
-  const query = q.trim().toLowerCase();
-  const seen = new Set<string>();
-  const out: AppTool[] = [];
-  for (const g of allToolGroups()) {
-    for (const t of g.tools) {
-      if (seen.has(t.id)) continue;
-      if (!query || `${t.name} ${t.desc}`.toLowerCase().includes(query)) {
-        seen.add(t.id);
-        out.push(t);
-      }
-    }
-  }
-  return out;
-}
 
 $('#find-btn').addEventListener('click', (e) =>
   openPalette(e.currentTarget as HTMLElement)
