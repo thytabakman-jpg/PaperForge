@@ -64,3 +64,7 @@ By contributing you agree that your contributions are licensed under the project
 ## Code of conduct
 
 Please be kind and constructive. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+### UI text catalog
+
+When adding or changing translated interface text, run `npm run i18n:extract` and include the generated `translations/ui-source.json` changes. Use `npm run i18n:check` to verify catalog keys without modifying files before committing. The automated tests enforce the same key contract.

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createNodeByType, nodeRegistry } from '@/js/workflow/nodes/registry';
 import type { BaseWorkflowNode } from '@/js/workflow/nodes/base-node';
+import { categories } from '@/js/config/tools';
 import {
   getControlSpec,
   MAX_TEXT_CONTROL_LENGTH,
@@ -392,5 +393,15 @@ describe('consolidated PDF color processing workflows', () => {
     expect(nodes.map(node => node.nodeType)).toEqual(types);
     expect(nodes.map(node => Object.keys(node.inputs))).toEqual([['pdf'], ['pdf'], ['pdf']]);
     expect(nodes.map(node => Object.keys(node.outputs))).toEqual([['pdf'], ['pdf'], ['pdf']]);
+  });
+});
+
+
+describe('workflow catalog links', () => {
+  it('links each advertised workflow tool to an existing application tool', () => {
+    const toolIds = new Set(categories.flatMap((category) => category.tools.map((tool) => tool.id)));
+    for (const [type, entry] of Object.entries(nodeRegistry)) {
+      if (entry.toolPageId) expect(toolIds.has(entry.toolPageId), type).toBe(true);
+    }
   });
 });

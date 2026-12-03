@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { scanRawUiText } from '../../scripts/raw-ui-text-scan.mjs';
-import { extractUiStrings } from '../../scripts/extract-ui-strings.mjs';
+import { compareUiCatalog, extractUiStrings } from '../../scripts/extract-ui-strings.mjs';
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -28,8 +28,6 @@ describe('UI text goes through i18n', () => {
     const committed = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'translations/ui-source.json'), 'utf-8')
     ) as Record<string, unknown>;
-    const missing = Object.keys(result).filter((text) => !(text in committed));
-    const stale = Object.keys(committed).filter((text) => !(text in result));
-    expect({ missing, stale }).toEqual({ missing: [], stale: [] });
+    expect(compareUiCatalog(result, committed), 'Run npm run i18n:extract after changing UI text.').toEqual({ missing: [], stale: [] });
   });
 });

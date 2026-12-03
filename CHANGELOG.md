@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Use a single declarative tool catalog for runtime navigation and generated static links, retaining every category placement and intentional wording override. Validate workflow links against the catalog. Add a shared translation-key preflight and explicit catalog generation command.
+
 - Separate formatting, file I/O, HTML safety and PDF engine loading responsibilities while preserving the legacy helper exports. Share PDF/A preprocessing across standalone, batch and workflow conversion; prefer the common Ghostscript engine and retain legacy provider compatibility. Prevent concurrent qpdf initialization and permit retry after failure.
 
 - Isolate Ghostscript conversion temporary files, share raw engine initialization, and guarantee cleanup after failed writes, output reads, or ICC loading. Centralize the existing general page-range policy while retaining its compatibility export.

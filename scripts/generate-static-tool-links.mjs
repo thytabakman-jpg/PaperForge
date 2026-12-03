@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { resolveToolCategories } from '../src/js/config/tool-catalog.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const TOOLS_CONFIG = path.resolve(__dirname, '../src/js/config/tools.ts');
 const PAGES_DIR = path.resolve(__dirname, '../src/pages');
 const PARTIAL_PATH = path.resolve(
   __dirname,
@@ -20,46 +20,15 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
-function unescapeTs(value) {
-  return value.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
-}
-
-function parseCategories(source) {
-  const headers = [
-    ...source.matchAll(/name:\s*'((?:[^'\\]|\\.)*)',\s*\n\s*tools:\s*\[/g),
-  ].map((m) => ({ name: unescapeTs(m[1]), index: m.index }));
-
-  const toolMatches = [
-    ...source.matchAll(
-      /\{[^{}]*?href:\s*import\.meta\.env\.BASE_URL\s*\+\s*'((?:[^'\\]|\\.)*)'[^{}]*?\}/gs
-    ),
-  ];
-  const categories = headers.map((h) => ({ name: h.name, tools: [] }));
-  for (const match of toolMatches) {
-    const block = match[0];
-    const hrefFile = unescapeTs(match[1]);
-    const nameMatch = block.match(/name:\s*'((?:[^'\\]|\\.)*)'/s);
-    const subtitleMatch = block.match(/subtitle:\s*\n?\s*'((?:[^'\\]|\\.)*)'/s);
-    if (!nameMatch) continue;
-
-    let categoryIndex = -1;
-    for (let i = 0; i < headers.length; i++) {
-      if (headers[i].index < match.index) categoryIndex = i;
-    }
-    if (categoryIndex === -1) continue;
-
-    categories[categoryIndex].tools.push({
-      slug: hrefFile.replace(/\.html$/, ''),
-      name: unescapeTs(nameMatch[1]),
-      subtitle: subtitleMatch ? unescapeTs(subtitleMatch[1]) : '',
-    });
-  }
-  return categories.filter((c) => c.tools.length > 0);
-}
-
 function generate() {
-  const source = fs.readFileSync(TOOLS_CONFIG, 'utf-8');
-  const categories = parseCategories(source);
+  const categories = resolveToolCategories('/').map(({ name, tools }) => ({
+    name,
+    tools: tools.map((tool) => ({
+      slug: tool.id,
+      name: tool.name,
+      subtitle: tool.subtitle,
+    })),
+  }));
   const existingPages = new Set(
     fs
       .readdirSync(PAGES_DIR)

@@ -20,6 +20,8 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
+    "i18n:extract": "node scripts/extract-ui-strings.mjs",
+    "i18n:check": "node scripts/extract-ui-strings.mjs --check",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest watch",
     "build:docker": "vite build",

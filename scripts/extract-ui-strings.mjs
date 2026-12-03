@@ -39,7 +39,7 @@ export function extractUiStrings() {
   function add(text, file) {
     if (!LETTERS.test(text)) return;
     const entry = strings.get(text) || { files: [] };
-    const relative = path.relative(ROOT, file);
+    const relative = path.relative(ROOT, file).split(path.sep).join('/');
     if (!entry.files.includes(relative)) entry.files.push(relative);
     strings.set(text, entry);
   }
@@ -127,8 +127,27 @@ export function extractUiStrings() {
   return { result, fileCount: files.length };
 }
 
+// The command-line preflight and automated regression test share this contract.
+export function compareUiCatalog(result, committed) {
+  return {
+    missing: Object.keys(result).filter((text) => !Object.hasOwn(committed, text)),
+    stale: Object.keys(committed).filter((text) => !Object.hasOwn(result, text)),
+  };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { result, fileCount } = extractUiStrings();
+  if (process.argv.includes('--check')) {
+    const committed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf-8'));
+    const { missing, stale } = compareUiCatalog(result, committed);
+    if (missing.length || stale.length) {
+      console.error(JSON.stringify({ missing, stale }, null, 2));
+      console.error('Run npm run i18n:extract and commit the updated UI source catalog.');
+      process.exitCode = 1;
+    } else {
+      console.log('UI source catalog keys are in sync.');
+    }
+  } else {
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   fs.writeFileSync(OUT_FILE, JSON.stringify(result, null, 2) + '\n');
 
@@ -139,4 +158,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(
     `Extracted ${Object.keys(result).length} UI strings (${words} words) from ${fileCount} files.`
   );
+  }
 }
