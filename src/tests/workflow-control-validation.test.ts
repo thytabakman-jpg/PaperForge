@@ -360,3 +360,15 @@ describe('consolidated e-book workflow nodes', () => {
     ]);
   });
 });
+
+
+describe('consolidated PDF text output workflows', () => {
+  it('preserves both saved node types and their input contracts', async () => {
+    const types = ['PdfToTextNode', 'PdfToMarkdownNode'];
+    const nodes = await loadNodes(workflowJson(types.map(type => ({ type, controls: {} }))));
+    expect(nodes.map(node => node.nodeType)).toEqual(types);
+    expect(nodes.map(node => node.label)).toEqual(['PDF to Text', 'PDF to Markdown']);
+    expect(nodes.map(node => Object.keys(node.inputs))).toEqual([['pdf'], ['pdf']]);
+    expect(nodes.map(node => node.category)).toEqual(['Output', 'Output']);
+  });
+});

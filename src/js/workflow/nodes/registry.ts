@@ -46,12 +46,11 @@ import { DigitalSignNode } from './digital-sign-node';
 import { TimestampNode } from './timestamp-node';
 import { RedactNode } from './redact-node';
 import { RepairNode } from './repair-node';
-import { PdfToTextNode } from './pdf-to-text-node';
+import { PdfToTextNode, PdfToMarkdownNode } from './pdf-text-output-nodes';
 import { PdfToDocxNode } from './pdf-to-docx-node';
 import { PdfToXlsxNode } from './pdf-to-xlsx-node';
 import { PdfToCsvNode } from './pdf-to-csv-node';
 import { PdfToSvgNode } from './pdf-to-svg-node';
-import { PdfToMarkdownNode } from './pdf-to-markdown-node';
 import { ExtractImagesNode } from './extract-images-node';
 import {
   WordToPdfNode,

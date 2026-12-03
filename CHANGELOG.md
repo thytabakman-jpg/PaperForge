@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Consolidate PDF-to-text and PDF-to-Markdown workflow nodes into one text-output module. Preserve output formats, extraction settings, batch ZIP naming and workflow identities; add registry regression coverage.
+
 - Consolidate four e-book and comic archive workflow nodes into one shared conversion module. Preserve format selection, filenames, conversion parameters and workflow identities; add regression coverage. Keep XPS repair and XML text conversion separate.
 
 - Consolidate ten page organization and download workflow-node files into two responsibility-based modules, preserving every original class body and existing registry behaviour. Add workflow import regression coverage.
