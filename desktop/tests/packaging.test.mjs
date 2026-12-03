@@ -42,7 +42,6 @@ test('every module the packaged app requires is packaged', () => {
   assert.deepEqual(missing, [], 'add these to files: in electron-builder.yml');
 });
 
-
 test('PaperForge packaging has a separate application and update identity', () => {
   const read = (file) => readFileSync(join(desktop, file), 'utf8');
   const pkg = JSON.parse(read('package.json'));
@@ -57,9 +56,9 @@ test('PaperForge packaging has a separate application and update identity', () =
   assert.equal(lock.packages[''].name, pkg.name);
   assert.equal(lock.packages[''].version, pkg.version);
   assert.match(yml, /^appId: app\.paperforge\.desktop$/m);
-  assert.match(yml, /^    owner: thytabakman-jpg$/m);
-  assert.match(yml, /^    repo: PaperForge$/m);
-  assert.match(yml, /^    name: PaperForge PDF Document$/m);
+  assert.match(yml, /^ {4}owner: thytabakman-jpg$/m);
+  assert.match(yml, /^ {4}repo: PaperForge$/m);
+  assert.match(yml, /^ {4}name: PaperForge PDF Document$/m);
   assert.match(installer, /!define PW_PDF_PROGID "PaperForge PDF Document"/);
   assert.match(installer, /8C7A2F13-2D4B-4E86-9C11-B357A6D02F40/);
   assert.doesNotMatch(yml, /!libreoffice-wasm\/soffice\.(?:wasm|data)\.gz/);
