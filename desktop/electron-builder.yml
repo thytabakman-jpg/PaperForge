@@ -11,6 +11,8 @@ files:
   - main.cjs
   - file-storage.cjs
   - recovery.cjs
+  - file-monitor.cjs
+  - recent-documents.cjs
   - preload.cjs
   - print.cjs
   - certs.cjs

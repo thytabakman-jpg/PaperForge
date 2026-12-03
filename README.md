@@ -8,6 +8,8 @@ PaperForge is an open-source desktop PDF editor based on [Paperwing](https://git
 
 - **Safer exports:** concurrent scans and batch exports with the same filename now receive distinct names without overwriting an existing document.
 - **More reliable saving:** ordinary saves remain ordered and atomic; failed saves do not block later attempts.
+- **Reliable external-change monitoring:** closed documents no longer leave pending notifications, and filesystem events without filenames still check authorized open documents.
+- **More reliable recent history:** atomic replacement of history, cancelled stale taskbar refreshes and graceful handling of unavailable Windows taskbar services.
 - **Reliable document recovery:** recovery saves and discards are serialized, metadata is written atomically, and expiry preserves recent recovery pairs. Existing recovery copies remain compatible.
 - **Stronger foundation:** shared local file persistence is separated from the desktop controller, making future PDF features easier to test and integrate without weakening the existing file permissions.
 - **Simpler PDF viewer maintenance:** identical fonts, character maps and interface images now have one maintained source. Existing viewer paths are restored locally at build time; both viewer implementations and their licences are retained.

@@ -36,6 +36,8 @@ const dns = require('node:dns/promises');
 const { createScanning } = require('./scan.cjs');
 const { pathKey, writeAtomic, saveUniquePdf } = require('./file-storage.cjs');
 const { createRecoveryStore, isRecoveryId } = require('./recovery.cjs');
+const { createFileMonitor, hashFile } = require('./file-monitor.cjs');
+const { createRecentDocuments } = require('./recent-documents.cjs');
 
 /** PAPERWING_TRACE=1 prints startup timings (ms since the process started) */
 const trace = process.env.PAPERWING_TRACE
@@ -117,134 +119,11 @@ const isPdfPath = (p) =>
  *  on Windows, the Dock menu and File ▸ Open Recent on macOS) */
 function openedPath(filePath) {
   knownPaths.add(pathKey(filePath));
-  if (process.platform === 'win32') rememberRecent(filePath);
+  if (process.platform === 'win32') recentDocuments.remember(filePath);
   else if (IS_MAC) app.addRecentDocument(filePath);
 }
 
-/* Recent files in the taskbar jump list (Windows) --------------------- */
-
-// Windows' own recent documents keep one shortcut per file *name*, so files
-// that share one (versions of a document kept in different folders, say)
-// replaced each other and the jump list
-// showed just the last. Paperwing keeps its own list instead, and names
-// same-named files by their folder, as its tabs do.
-
-const RECENT_MAX = 10;
-const recentFile = () =>
-  path.join(app.getPath('userData'), 'recent-files.json');
-
-function readRecent() {
-  try {
-    const list = JSON.parse(fs.readFileSync(recentFile(), 'utf8'));
-    return Array.isArray(list) ? list.filter((p) => typeof p === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function rememberRecent(filePath) {
-  const key = pathKey(filePath);
-  const list = [
-    filePath,
-    ...readRecent().filter((p) => pathKey(p) !== key),
-  ].slice(0, 30);
-  try {
-    fs.writeFileSync(recentFile(), JSON.stringify(list));
-  } catch {
-    /* read-only profile: the jump list just doesn't change */
-  }
-  // (once for files opened together, or a session restored)
-  clearTimeout(jumpListTimer);
-  jumpListTimer = setTimeout(() => updateJumpList(), 1500);
-}
-let jumpListTimer;
-
-/** For files that share a name: the fewest trailing folders that tell each
- *  apart ("Acme Corp", "Globex › Product Manager"); '' for unique names */
-function folderHints(paths) {
-  const hints = paths.map(() => '');
-  const groups = new Map();
-  paths.forEach((p, i) => {
-    const name = path.basename(p).toLowerCase();
-    groups.set(name, [...(groups.get(name) ?? []), i]);
-  });
-  for (const group of groups.values()) {
-    if (group.length < 2) continue;
-    const dirs = group.map((i) =>
-      path
-        .dirname(paths[i])
-        .split(/[\\/]+/)
-        .filter(Boolean)
-    );
-    // Folders all of them end with say nothing: leave them out
-    let common = 0;
-    while (
-      dirs.every((d) => d.length > common) &&
-      dirs.every(
-        (d) =>
-          d[d.length - 1 - common].toLowerCase() ===
-          dirs[0][dirs[0].length - 1 - common].toLowerCase()
-      )
-    )
-      common++;
-    const trimmed = dirs.map((d) => d.slice(0, d.length - common));
-    const tail = (d, n) => d.slice(-n).join(' › ').toLowerCase();
-    group.forEach((i, g) => {
-      const d = trimmed[g];
-      let n = 1;
-      while (
-        n < d.length &&
-        trimmed.some((o, h) => h !== g && tail(o, n) === tail(d, n))
-      )
-        n++;
-      hints[i] = d.slice(-n).join(' › ');
-    });
-  }
-  return hints;
-}
-
-function updateJumpList(list = readRecent()) {
-  if (process.platform !== 'win32' || !app.isPackaged) return;
-  // Entries the user removed from the jump list must stay out of it
-  // (Windows refuses the whole list otherwise)
-  const removed = new Set(
-    (app.getJumpListSettings().removedItems ?? []).map((item) => item.args)
-  );
-  const files = list
-    .filter((p) => isPdfPath(p))
-    .map((p) => ({ p, args: `"${p}"` }))
-    .filter(({ args }) => !removed.has(args))
-    .slice(0, RECENT_MAX);
-  const hints = folderHints(files.map(({ p }) => p));
-  const items = files.map(({ p, args }, i) => ({
-    type: 'task',
-    title:
-      path.basename(p, path.extname(p)) + (hints[i] ? ` (${hints[i]})` : ''),
-    description: p,
-    program: process.execPath,
-    args,
-    iconPath: process.execPath,
-    iconIndex: 0,
-  }));
-  try {
-    // Never null: that brings back Windows' own list, the one we replace
-    app.setJumpList(
-      items.length ? [{ type: 'custom', name: 'Recent', items }] : []
-    );
-  } catch {
-    /* the jump list is a nicety */
-  }
-}
-
-function clearRecent() {
-  try {
-    fs.rmSync(recentFile(), { force: true });
-  } catch {
-    /* nothing to clear */
-  }
-  app.clearRecentDocuments();
-  updateJumpList([]);
-}
+const recentDocuments = createRecentDocuments({ app, isPdfPath });
 
 /** The PDFs named on a command line, relative to the folder it ran in */
 function pdfArgs(argv, cwd = process.cwd()) {
@@ -825,7 +704,7 @@ function createWindow() {
     mainWindow.webContents.send('paperwing:close-requested');
   });
   mainWindow.on('closed', () => {
-    watchFiles([]);
+    fileMonitor.close();
     mainWindow = null;
     rendererReady = false;
     allowClose = false;
@@ -1361,7 +1240,7 @@ ipcMain.handle('paperwing:save-files', async (e, dir, files) => {
 
 // Home ▸ Clear recent also clears the OS's list
 ipcMain.handle('paperwing:clear-recent-documents', (e) => {
-  if (senderIsApp(e)) clearRecent();
+  if (senderIsApp(e)) recentDocuments.clear();
 });
 
 // Recent files' "Show in File Explorer / Finder"
@@ -1372,18 +1251,6 @@ ipcMain.handle('paperwing:show-in-folder', (e, filePath) => {
 
 /* Files changed by other apps --------------------------------------- */
 
-/** SHA-256 of a file's contents (the page fingerprints what it shows the
- *  same way), read in chunks so a large PDF never sits in memory twice */
-function hashFile(filePath) {
-  return new Promise((resolve, reject) => {
-    const hash = crypto.createHash('sha256');
-    fs.createReadStream(filePath)
-      .on('error', reject)
-      .on('data', (chunk) => hash.update(chunk))
-      .on('end', () => resolve(hash.digest('hex')));
-  });
-}
-
 // Has another app changed an open file? null if it's gone
 ipcMain.handle('paperwing:file-hash', async (e, filePath) => {
   if (!senderIsApp(e) || typeof filePath !== 'string') return null;
@@ -1391,67 +1258,14 @@ ipcMain.handle('paperwing:file-hash', async (e, filePath) => {
   return hashFile(filePath).catch(() => null);
 });
 
-/**
- * Open files are watched, so a document another app saves while it's open
- * here gets a notice. Their folders are watched rather than the files: apps
- * often save by writing a new file and renaming it over the old one, which
- * ends a watch on the file itself. One watcher per folder.
- */
-const nameKey = (name) =>
-  process.platform === 'linux' ? name : name.toLowerCase();
-/** folder key -> { watcher, names: Map<file name key, path the page uses> } */
-const watchers = new Map();
-const changeTimers = new Map();
-
-function watchFiles(paths) {
-  const want = new Map();
-  for (const p of paths) {
-    if (typeof p !== 'string' || !knownPaths.has(pathKey(p))) continue;
-    const dir = path.dirname(p);
-    const key = pathKey(dir);
-    if (!want.has(key)) want.set(key, { dir, names: new Map() });
-    want.get(key).names.set(nameKey(path.basename(p)), p);
-  }
-  for (const [key, w] of watchers) {
-    if (want.has(key)) continue;
-    w.watcher.close();
-    watchers.delete(key);
-  }
-  for (const [key, w] of want) {
-    const current = watchers.get(key);
-    if (current) {
-      current.names = w.names;
-      continue;
-    }
-    try {
-      const watcher = fs.watch(w.dir, { persistent: false }, (_event, name) => {
-        const entry = watchers.get(key);
-        const filePath = name && entry?.names.get(nameKey(String(name)));
-        if (!filePath) return;
-        // Apps write in several steps: report once it has settled
-        clearTimeout(changeTimers.get(filePath));
-        changeTimers.set(
-          filePath,
-          setTimeout(() => {
-            changeTimers.delete(filePath);
-            mainWindow?.webContents.send('paperwing:file-changed', filePath);
-          }, 700)
-        );
-      });
-      watcher.on('error', () => {
-        watcher.close();
-        watchers.delete(key);
-      });
-      watchers.set(key, { watcher, names: w.names });
-    } catch {
-      /* folder gone, or not watchable (some network drives) */
-    }
-  }
-}
+const fileMonitor = createFileMonitor({
+  isAllowed: (filePath) => knownPaths.has(pathKey(filePath)),
+  onChange: (filePath) => mainWindow?.webContents.send('paperwing:file-changed', filePath),
+});
 
 ipcMain.handle('paperwing:watch-files', (e, paths) => {
   if (!senderIsApp(e) || !Array.isArray(paths)) return;
-  watchFiles(paths.slice(0, 500));
+  fileMonitor.setFiles(paths.slice(0, 500));
 });
 
 // Files dropped onto the window: the page gets their real path (webUtils in
@@ -1782,7 +1596,7 @@ app.whenReady().then(() => {
   buildMenu();
   // Recent files that were moved or deleted since leave the jump list (not
   // while the window is starting up)
-  setTimeout(() => updateJumpList(), 5000);
+  recentDocuments.schedule(5000);
 
   // Exports that aren't PDFs (images, Word, ZIP...) ask where to save
   session.defaultSession.on('will-download', (_e, item) => {
