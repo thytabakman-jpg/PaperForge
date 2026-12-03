@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Consolidate three raster colour-processing workflow nodes into one module with shared page rendering. Retain each node's image effects, scale, encoding, page dimensions, controls and identities. Add workflow registry regression coverage.
+
 - Consolidate CSV and Excel workflow table extraction into one module; share page traversal and cleanup while preserving row order, page numbers, output formats and no-table policies. Add registry regression coverage.
 
 - Consolidate four page-editing state type files into one responsibility-based module. Preserve all exported interface names and fields; share document and page-count state definitions.

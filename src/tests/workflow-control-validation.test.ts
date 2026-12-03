@@ -383,3 +383,14 @@ describe('consolidated PDF table output workflows', () => {
     expect(nodes.map(node => Object.keys(node.inputs))).toEqual([['pdf'], ['pdf']]);
   });
 });
+
+
+describe('consolidated PDF color processing workflows', () => {
+  it('preserves all three saved workflow node types and output sockets', async () => {
+    const types = ['GreyscaleNode', 'InvertColorsNode', 'AdjustColorsNode'];
+    const nodes = await loadNodes(workflowJson(types.map(type => ({ type, controls: {} }))));
+    expect(nodes.map(node => node.nodeType)).toEqual(types);
+    expect(nodes.map(node => Object.keys(node.inputs))).toEqual([['pdf'], ['pdf'], ['pdf']]);
+    expect(nodes.map(node => Object.keys(node.outputs))).toEqual([['pdf'], ['pdf'], ['pdf']]);
+  });
+});
