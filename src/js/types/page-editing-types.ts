@@ -10,9 +10,9 @@ interface CountedPdfDocumentState extends PdfDocumentState {
   totalPages: number;
 }
 
-export interface AddBlankPageState extends PdfDocumentState {}
-export interface CombineSinglePageState extends PdfDocumentState {}
-export interface DividePagesState extends CountedPdfDocumentState {}
+export type AddBlankPageState = PdfDocumentState;
+export type CombineSinglePageState = PdfDocumentState;
+export type DividePagesState = CountedPdfDocumentState;
 
 export interface DeletePagesState extends CountedPdfDocumentState {
   pdfJsDoc: PDFDocumentProxy | null;
