@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { searchTools } from '../acro/catalog';
 import { categories } from '../js/config/tools';
 import { resolveToolCategories } from '../js/config/tool-catalog.mjs';
 
@@ -25,5 +26,20 @@ describe('canonical tool catalog', () => {
     const nested = resolveToolCategories('/nested/')[0].tools[0];
     expect(nested.href).toBe('/nested/edit-pdf-text.html');
     expect(nested.id).toBe('edit-pdf-text');
+  });
+});
+
+describe('workspace catalogue search', () => {
+  it('preserves unique tool identities and preferred order', () => {
+    const all = searchTools('');
+    expect(all[0].id).toBe('edit-pdf-text');
+    expect(new Set(all.map((tool) => tool.id)).size).toBe(all.length);
+    expect(searchTools('   ')).toEqual(all);
+  });
+
+  it('matches aliases and descriptions without case or whitespace sensitivity', () => {
+    expect(searchTools('  EDIT A PDF  ')[0]?.id).toBe('edit-pdf-text');
+    expect(searchTools('combine multiple pdfs').some((tool) => tool.id === 'merge-pdf')).toBe(true);
+    expect(searchTools('no-such-tool-xyz')).toEqual([]);
   });
 });
