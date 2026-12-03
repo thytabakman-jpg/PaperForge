@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { listDocsSourcePages } from './docs-languages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -66,23 +67,7 @@ function languages() {
 }
 
 export function listSourceFiles() {
-  const langs = new Set(languages());
-  const files = [];
-  const walk = (dir, relative) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-      if (entry.name === 'public') continue;
-      const next = relative ? `${relative}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) {
-        if (!relative && langs.has(entry.name)) continue;
-        walk(path.join(dir, entry.name), next);
-      } else if (entry.name.endsWith('.md')) {
-        files.push(next);
-      }
-    }
-  };
-  walk(DOCS_DIR, '');
-  return files.sort();
+  return listDocsSourcePages(DOCS_DIR, languages());
 }
 
 function wordCount(text) {

@@ -682,12 +682,9 @@ function rewriteHtmlPathsPlugin(): Plugin {
 
 export default defineConfig(({ command }) => {
   const USE_CDN = process.env.VITE_USE_CDN === 'true';
-  const baseUrl = (process.env.BASE_URL || '/').replace(/\/?$/, '/');
-  const docsUrl =
-    baseUrl === '/' &&
-    (command === 'serve' || process.env.INCLUDE_DOCS === 'true')
-      ? '/docs/'
-      : 'https://www.bentopdf.com/docs';
+  const docsUrl = process.env.PAPERWING_DESKTOP === '1'
+    ? 'https://github.com/thytabakman-jpg/PaperForge/blob/main/docs/USER-GUIDE.md'
+    : 'https://www.bentopdf.com/docs';
   const showAds =
     command === 'serve' ||
     ['bentopdf.com', 'www.bentopdf.com'].includes(
@@ -771,21 +768,6 @@ export default defineConfig(({ command }) => {
     },
     server: {
       host: process.env.VITE_DEV_HOST || 'localhost',
-      proxy: {
-        '/docs': {
-          target: 'http://localhost:5174',
-          ws: true,
-          configure: (proxy) => {
-            proxy.on('error', (_error, _req, res) => {
-              if (!('writeHead' in res) || res.headersSent) return;
-              res.writeHead(502, { 'Content-Type': 'text/plain' });
-              res.end(
-                'The docs dev server is not running. Start it with: npm run docs:dev'
-              );
-            });
-          },
-        },
-      },
       watch: {
         ignored: ['!**/node_modules/bentopdf-pdfium/**'],
       },

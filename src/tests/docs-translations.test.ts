@@ -1,5 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { listDocsSourcePages } from '../../scripts/docs-languages.mjs';
 import {
   anchorMap,
   brokenAnchors,
@@ -9,6 +13,7 @@ import {
   compareStructure,
   localizeLinks,
   summarize,
+  listSourceFiles,
 } from '../../scripts/docs-translations.mjs';
 
 describe('localizeLinks', () => {
@@ -201,6 +206,54 @@ describe('quoteFrontmatter', () => {
     );
     expect(quoteFrontmatter(quoteFrontmatter(input))).toBe(
       quoteFrontmatter(input)
+    );
+  });
+});
+
+describe('documentation source inventory', () => {
+  it('lists only source Markdown, excluding locale roots and infrastructure', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'paperforge-docs-'));
+    try {
+      const files = [
+        'index.md',
+        'guide/z.md',
+        'guide/a.md',
+        'guide/de/nested.md',
+        'de/index.md',
+        'fr/guide.md',
+        '.vitepress/internal.md',
+        'guide/.cache/a.md',
+        'guide/public/a.md',
+        'node_modules/x.md',
+        'guide/node_modules/x.md',
+        'public/assets.md',
+        'guide/a.txt',
+      ];
+      for (const file of files) {
+        const target = path.join(root, file);
+        fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, '');
+      }
+      expect(listDocsSourcePages(root, ['de', 'fr'])).toEqual([
+        'guide/a.md',
+        'guide/de/nested.md',
+        'guide/z.md',
+        'index.md',
+      ]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('uses the same inventory for translation validation and documentation builds', () => {
+    const root = process.cwd();
+    const locales = path.join(root, 'public', 'locales');
+    const languages = fs
+      .readdirSync(locales, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && entry.name !== 'en')
+      .map((entry) => entry.name);
+    expect(listSourceFiles()).toEqual(
+      listDocsSourcePages(path.join(root, 'docs'), languages)
     );
   });
 });
