@@ -6,6 +6,10 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Prevent concurrent batch exports from overwriting documents with the same name; preserve ordinary atomic saves and recovery after save failures.
+- Centralize local file persistence and add six regression tests to the desktop build and test workflows.
+- Document how to download Windows and macOS development builds; distinguish built artifacts from qualified public releases.
+
 - PaperForge inherits the existing functional Paperwing 1.3.1 application. Its governing objective is repair, architectural reorganization, consolidation, targeted enhancement and native MCP integration with no functional regression.
 - Separate application, installer, update and thumbnail registration identities from upstream; preserve original dependencies and native PDF capabilities.
 - Include the existing LibreOffice assets in desktop packages; retain the inherited download fallback pending runtime verification.

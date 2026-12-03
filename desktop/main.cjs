@@ -34,6 +34,7 @@ const {
 } = require('./certs.cjs');
 const dns = require('node:dns/promises');
 const { createScanning } = require('./scan.cjs');
+const { pathKey, writeAtomic, saveUniquePdf } = require('./file-storage.cjs');
 
 /** PAPERWING_TRACE=1 prints startup timings (ms since the process started) */
 const trace = process.env.PAPERWING_TRACE
@@ -106,11 +107,6 @@ const pendingCommands = [];
  * write back to these, never to an arbitrary path.
  */
 const knownPaths = new Set();
-// (paths are case-insensitive on Windows only)
-const pathKey = (p) =>
-  process.platform === 'win32'
-    ? path.resolve(p).toLowerCase()
-    : path.resolve(p);
 
 const isPdfPath = (p) =>
   typeof p === 'string' && /\.pdf$/i.test(p) && fs.existsSync(p);
@@ -939,41 +935,6 @@ function senderIsApp(e) {
   return !!e.senderFrame && isWorkspaceFrame(e.senderFrame);
 }
 
-/** Write via a temporary file, so a crash can't leave a half-written PDF */
-/** Writes to the same file one after another (two saves in a row) */
-const writing = new Map();
-
-/** Writes a file whole or not at all: to a temporary file of its own,
- *  flushed to disk, then renamed over the old one */
-function writeAtomic(filePath, data) {
-  const key = pathKey(filePath);
-  const run = async () => {
-    const tmp = `${filePath}.paperwing-${process.pid}-${crypto
-      .randomBytes(4)
-      .toString('hex')}.tmp`;
-    try {
-      const handle = await fsp.open(tmp, 'w');
-      try {
-        await handle.writeFile(Buffer.from(data));
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      await fsp.rename(tmp, filePath);
-    } catch (err) {
-      await fsp.rm(tmp, { force: true });
-      throw err;
-    }
-  };
-  const next = (writing.get(key) ?? Promise.resolve()).then(run, run);
-  const settled = next.catch(() => {});
-  writing.set(key, settled);
-  void settled.then(() => {
-    if (writing.get(key) === settled) writing.delete(key);
-  });
-  return next;
-}
-
 ipcMain.handle('paperwing:ready', (e) => {
   if (!senderIsApp(e)) return;
   rendererReady = true;
@@ -1374,20 +1335,6 @@ ipcMain.handle('paperwing:choose-folder', async (e, title) => {
   return { path: dir, name: path.basename(dir) || dir };
 });
 
-/** "Scan 1.pdf" -> "Scan 1 (2).pdf" while the name is taken */
-async function freeName(dir, name) {
-  const ext = path.extname(name);
-  const base = name.slice(0, name.length - ext.length);
-  for (let k = 1; ; k++) {
-    const candidate = k === 1 ? name : `${base} (${k})${ext}`;
-    try {
-      await fsp.access(path.join(dir, candidate));
-    } catch {
-      return candidate;
-    }
-  }
-}
-
 // Save multiple files: new PDFs in a chosen folder, never over a file
 ipcMain.handle('paperwing:save-files', async (e, dir, files) => {
   if (!senderIsApp(e) || typeof dir !== 'string') return null;
@@ -1399,14 +1346,13 @@ ipcMain.handle('paperwing:save-files', async (e, dir, files) => {
       .replace(/^[.\s]+|[.\s]+$/g, '')
       .slice(0, 150);
     if (!clean || !(f.data instanceof Uint8Array)) continue;
-    const name = await freeName(
+    const result = await saveUniquePdf(
       dir,
-      /\.pdf$/i.test(clean) ? clean : `${clean}.pdf`
+      /\.pdf$/i.test(clean) ? clean : `${clean}.pdf`,
+      f.data
     );
-    const full = path.join(dir, name);
-    await writeAtomic(full, f.data);
-    openedPath(full);
-    saved.push({ path: full, name });
+    openedPath(result.path);
+    saved.push(result);
   }
   if (saved[0]) rememberFolder(saved[0].path);
   return saved;

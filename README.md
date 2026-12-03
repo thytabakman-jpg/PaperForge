@@ -2,7 +2,16 @@
 
 PaperForge is an open-source desktop PDF editor based on [Paperwing](https://github.com/rohanvijaykumar/paperwing) by Rohan Vijaykumar and [BentoPDF](https://github.com/alam00000/bentopdf) by Alam and contributors. Paperwing is the existing functional application, not a prototype to replace. PaperForge improves that application through repair, architectural reorganization, consolidation, targeted enhancements, and optional native, permission-controlled AI integration through the Model Context Protocol (MCP). All inherited PDF editing, conversion, scanning, signing and document-management capabilities are protected.
 
-**Development status:** PaperForge 1.0 is not released. No PaperForge installer or functioning MCP integration has been verified. The inherited source baseline is [`a4c97e5`](https://github.com/thytabakman-jpg/PaperForge/commit/a4c97e59b5dd9361a2474fc84c7a2cc1529a4fe0). The original source history, author credits, [AGPL-3.0 licence](LICENSE), and [third-party notices](NOTICE.md) are retained.
+**Development status:** PaperForge 1.0 is in development, with Windows and macOS build artifacts available from successful GitHub Actions runs. A public release, installed-app qualification and MCP integration are not yet complete. The inherited source baseline is [`a4c97e5`](https://github.com/thytabakman-jpg/PaperForge/commit/a4c97e59b5dd9361a2474fc84c7a2cc1529a4fe0). The original source history, author credits, [AGPL-3.0 licence](LICENSE), and [third-party notices](NOTICE.md) are retained.
+
+## What PaperForge improves
+
+- **Safer exports:** concurrent scans and batch exports with the same filename now receive distinct names without overwriting an existing document.
+- **More reliable saving:** ordinary saves remain ordered and atomic; failed saves do not block later attempts.
+- **Stronger foundation:** shared local file persistence is separated from the desktop controller, making future PDF features easier to test and integrate without weakening the existing file permissions.
+- **Independent installation and updates:** PaperForge has its own application identity, installer and update repository. Existing PDF engines and native capabilities remain in place, including bundled LibreOffice conversion assets.
+
+Six targeted file-persistence regression tests passed locally. The new desktop build and full regression suite must pass before this revision is qualified.
 
 ## Governing improvement objective
 
@@ -16,13 +25,15 @@ The pinned Paperwing source is the functional reference. Retain its features, sa
 | --- | --- | --- |
 | Desktop PDF workspace and tools | Existing upstream implementation | Inherited; functional regression verification pending |
 | Local PDF processing | Existing local processing with some on-demand engine and font downloads | Inherited; LibreOffice included in desktop packaging, pending build verification; no new processing engine |
-| Internal architecture | Existing upstream structure | Repair and consolidation pending |
+| Internal architecture | Existing upstream structure | Shared file persistence extracted and tested; broader reassessment remains open |
 | MCP | Not established in the inherited release | Planned; not available yet |
-| Windows installer | Upstream releases | Not built or verified yet |
+| Windows installer | Upstream releases | Development builds available; installed-app qualification pending |
 
 ## Installation and development
 
-PaperForge installers, once qualified, will be listed on [PaperForge Releases](https://github.com/thytabakman-jpg/PaperForge/releases). The download links in the inherited documentation below are **Paperwing downloads**, not PaperForge releases.
+For a development build, sign in to GitHub and open [PaperForge desktop builds](https://github.com/thytabakman-jpg/PaperForge/actions/workflows/release.yml?query=branch%3Amain). Select a successful run for the desired commit, download the `paperforge-Windows` or `paperforge-macOS` artifact, and extract the archive. On Windows, run the Setup executable or extract the portable package and launch PaperForge.exe. The packages are unsigned development builds, not a qualified public release.
+
+Qualified installers will be listed on [PaperForge Releases](https://github.com/thytabakman-jpg/PaperForge/releases). The download links in the inherited documentation below are **Paperwing downloads**, not PaperForge releases.
 
 To build the current inherited application from the PaperForge source, use Node.js 22 or newer and follow the inherited [build instructions](docs/BUILDING.md), including the native helper requirements for packaging.
 

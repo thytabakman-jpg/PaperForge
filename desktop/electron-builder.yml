@@ -9,6 +9,7 @@ directories:
 
 files:
   - main.cjs
+  - file-storage.cjs
   - preload.cjs
   - print.cjs
   - certs.cjs
