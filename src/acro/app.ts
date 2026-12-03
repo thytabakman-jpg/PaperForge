@@ -1,5 +1,5 @@
 /**
- * Paperwing: a desktop PDF workspace (Home plus tabbed documents and tool
+ * PaperForge: a desktop PDF workspace (Home plus tabbed documents and tool
  * workspaces, each with a tools sidebar) around BentoPDF's viewer and tool
  * pages, which do the PDF work.
  */
@@ -120,7 +120,7 @@ const showPrintDialog = later<typeof import('./print'), 'showPrintDialog'>(
 );
 
 const REPO_URL = `https://github.com/${__PAPERWING_REPO__}`;
-const WEBSITE_URL = 'https://paperwingapp.com';
+const WEBSITE_URL = REPO_URL;
 
 /* ------------------------------------------------------------------ */
 /* DOM helpers                                                         */
@@ -398,7 +398,7 @@ function updateReadyToast(version: string) {
   const el = h(
     'div',
     { class: 'toast', role: 'status', id: 'update-toast' },
-    h('span', {}, `Paperwing ${version} is ready to install`),
+    h('span', {}, `PaperForge ${version} is ready to install`),
     h(
       'button',
       {
@@ -422,7 +422,7 @@ function updateAvailableToast(update: AvailableUpdate) {
   const el = h(
     'div',
     { class: 'toast', role: 'status', id: 'update-toast' },
-    h('span', {}, `Paperwing ${update.version} is available`),
+    h('span', {}, `PaperForge ${update.version} is available`),
     h(
       'button',
       {
@@ -461,11 +461,11 @@ let updateProgress: ReturnType<typeof statusToast> | null = null;
 
 async function startUpdate(update: AvailableUpdate) {
   if (!desktop?.downloadUpdate || updateProgress) return;
-  updateProgress = statusToast(`Downloading Paperwing ${update.version}…`);
+  updateProgress = statusToast(`Downloading PaperForge ${update.version}…`);
   const stop = desktop.onUpdateProgress?.(({ percent }) => {
     if (percent != null)
       updateProgress?.update(
-        `Downloading Paperwing ${update.version}… ${Math.floor(percent)}%`
+        `Downloading PaperForge ${update.version}… ${Math.floor(percent)}%`
       );
   });
   const result = await desktop.downloadUpdate().catch((err: unknown) => ({
@@ -489,8 +489,8 @@ function downloadUpdate(update: AvailableUpdate) {
   if (!update.download) return;
   toast(
     /\.dmg$/i.test(update.download)
-      ? `Downloading Paperwing ${update.version}. Open it and drag Paperwing to Applications, replacing the old one.`
-      : `Downloading Paperwing ${update.version}. Unzip it and copy your Paperwing Data folder into it.`
+      ? `Downloading PaperForge ${update.version}. Open it and drag PaperForge to Applications, replacing the old one.`
+      : `Downloading PaperForge ${update.version}. Unzip it and copy your PaperForge Data folder into it.`
   );
 }
 
@@ -499,7 +499,7 @@ function downloadUpdate(update: AvailableUpdate) {
 function showUpdateMarker(update: AvailableUpdate) {
   const help = $('#help-btn');
   help.classList.add('has-update');
-  const label = `Help · Paperwing ${update.version} is available`;
+  const label = `Help · PaperForge ${update.version} is available`;
   help.setAttribute('aria-label', label);
   // (the tooltip takes its text from title, or data-tip once it has moved it)
   help.setAttribute(help.hasAttribute('title') ? 'title' : 'data-tip', label);
@@ -603,7 +603,7 @@ interface Tab {
   formOpen?: boolean;
   /** Its scripts couldn't be run (when they run: formSession.scripts) */
   scriptsFailed?: boolean;
-  /** The document has scripts Paperwing doesn't run; the notice about
+  /** The document has scripts PaperForge doesn't run; the notice about
    *  them was dismissed */
   scripted?: boolean;
   scriptDismissed?: boolean;
@@ -821,7 +821,7 @@ function activate(id: string) {
     renderDocChrome(tab);
   }
   renderTabs();
-  document.title = tab ? `${tab.name} - Paperwing` : 'Paperwing';
+  document.title = tab ? `${tab.name} - PaperForge` : 'PaperForge';
 }
 
 /** Recently closed documents (recent-file ids), for Ctrl+Shift+T */
@@ -1154,7 +1154,7 @@ async function refreshIfChanged(tab: Tab, file: File): Promise<void> {
     if (activeId !== tab.id) activate(tab.id);
     const reload = await askDialog(
       `${tab.name} has changed`,
-      'The file was changed on disk since you opened it here. Load the new version? Your unsaved changes in Paperwing will be lost.',
+      'The file was changed on disk since you opened it here. Load the new version? Your unsaved changes in PaperForge will be lost.',
       [
         { label: 'Keep my version', value: false, kind: 'secondary' },
         { label: 'Load new version', value: true, kind: 'primary' },
@@ -1454,7 +1454,7 @@ async function showSignedVersion(
   renderTabs();
   persistSession();
   if (activeId === tab.id) {
-    document.title = `${tab.name} - Paperwing`;
+    document.title = `${tab.name} - PaperForge`;
     renderDocChrome(tab);
   }
   toast(`Signed and saved as ${saved.name}`);
@@ -1474,7 +1474,7 @@ const INSPECT_MAX_BYTES = 40 * 1024 * 1024;
 const formToastShown = new Set<string>();
 
 /** Reads what the shown version of a document holds beside its pages: form
- *  fields to fill in, and scripts Paperwing doesn't run */
+ *  fields to fill in, and scripts PaperForge doesn't run */
 async function inspectDoc(
   tab: Tab,
   /** (null: too large to read for its form) */
@@ -4394,7 +4394,7 @@ $('#save-btn').addEventListener('click', () => {
   const t = activeDoc();
   if (t) void saveDoc(t);
 });
-/** Desktop app: Paperwing's print dialog (print.ts), for `pdf` as it is
+/** Desktop app: PaperForge's print dialog (print.ts), for `pdf` as it is
  *  now (comments and form values included); prints through the desktop
  *  shell (the viewer's own way prints nothing there) */
 const canPrint = !!(desktop?.printers && desktop.printPages);
@@ -4913,7 +4913,7 @@ $('#menu-btn').addEventListener('click', (e) => {
       icon: icon('grid', 16),
       onClick: () => showToolsSidebar(),
     },
-    { label: 'About Paperwing', onClick: showAbout },
+    { label: 'About PaperForge', onClick: showAbout },
   ]);
 });
 
@@ -4924,8 +4924,8 @@ $('#help-btn').addEventListener('click', (e) => {
       ? [
           {
             label: update.auto
-              ? `Update to Paperwing ${update.version}`
-              : `Download Paperwing ${update.version}`,
+              ? `Update to PaperForge ${update.version}`
+              : `Download PaperForge ${update.version}`,
             icon: icon('download', 16),
             onClick: () => getUpdate(update),
           },
@@ -4940,11 +4940,11 @@ $('#help-btn').addEventListener('click', (e) => {
       onClick: () => openPalette(),
     },
     {
-      label: 'Paperwing website',
+      label: 'PaperForge website',
       onClick: () => window.open(WEBSITE_URL, '_blank', 'noopener'),
     },
     {
-      label: 'Paperwing on GitHub',
+      label: 'PaperForge on GitHub',
       onClick: () => window.open(REPO_URL, '_blank', 'noopener'),
     },
     {
@@ -4952,7 +4952,7 @@ $('#help-btn').addEventListener('click', (e) => {
       onClick: () => void checkForUpdates(toast, true),
     },
     { divider: true },
-    { label: 'About Paperwing', onClick: showAbout },
+    { label: 'About PaperForge', onClick: showAbout },
   ]);
 });
 
@@ -5031,7 +5031,7 @@ function showAbout() {
     h('img', { class: 'about-art-dark', src: ABOUT_ART.dark, alt: '' })
   );
   dialog(
-    'About Paperwing',
+    'About PaperForge',
     h(
       'div',
       { class: 'dlg-body about' },
@@ -5042,7 +5042,7 @@ function showAbout() {
         h(
           'div',
           {},
-          h('div', { class: 'about-name' }, 'Paperwing'),
+          h('div', { class: 'about-name' }, 'PaperForge'),
           h(
             'div',
             { class: 'about-version' },
@@ -5059,13 +5059,15 @@ function showAbout() {
         'p',
         {},
         'Built on ',
+        link('https://github.com/rohanvijaykumar/paperwing', 'Paperwing'),
+        ' and ',
         link('https://github.com/alam00000/bentopdf', 'BentoPDF'),
-        ` ${__APP_VERSION__}: every tool and all PDF processing come from BentoPDF, using the EmbedPDF viewer, PDFium, pdf-lib, PDF.js, qpdf, LibreOffice and other open-source projects. Paperwing adds this interface and the desktop app.`
+        ` ${__APP_VERSION__}: every tool and all PDF processing come from BentoPDF, using the EmbedPDF viewer, PDFium, pdf-lib, PDF.js, qpdf, LibreOffice and other open-source projects. The interface and desktop app were developed by Paperwing (Rohan Vijaykumar and contributors). PaperForge is a fork.`
       ),
       h(
         'p',
         { class: 'about-legal' },
-        link(WEBSITE_URL, 'paperwingapp.com'),
+        link(WEBSITE_URL, 'Project website'),
         ' · Licensed under the GNU AGPL-3.0. ',
         link(REPO_URL, 'Source code'),
         ' · ',
@@ -5379,7 +5381,7 @@ async function showWhatsNew() {
     'Every change, version by version'
   );
   dialog(
-    `What's new in Paperwing ${__PAPERWING_VERSION__}`,
+    `What's new in PaperForge ${__PAPERWING_VERSION__}`,
     h(
       'div',
       { class: 'dlg-body whats-new' },
@@ -5403,7 +5405,7 @@ function noteUpdated() {
   // enough.)
   if (seen ? !isNewer(now, seen) : !ranBefore) return;
   toast(
-    `Paperwing was updated to ${now}`,
+    `PaperForge was updated to ${now}`,
     { label: "What's new", onClick: () => void showWhatsNew() },
     12000
   );
@@ -6026,7 +6028,7 @@ function showPreferences() {
       h('div', { class: 'pref-group' }, 'Startup'),
       toggle(
         'Reopen documents from last session',
-        'Restores your open tabs when Paperwing starts.',
+        'Restores your open tabs when PaperForge starts.',
         prefs.restoreSession,
         (v) => setPrefs({ restoreSession: v })
       ),
@@ -6038,7 +6040,7 @@ function showPreferences() {
       ),
       toggle(
         'Check for updates',
-        'Looks for new versions on GitHub when Paperwing starts and every two hours. Nothing else is sent.',
+        'Looks for new versions on GitHub when PaperForge starts and every two hours. Nothing else is sent.',
         prefs.checkUpdates,
         (v) => setPrefs({ checkUpdates: v })
       ),
@@ -6171,7 +6173,7 @@ function paletteCommands(): PaletteItem[] {
       : []),
     { label: 'Keyboard shortcuts', icon: icon('help', 16), run: showShortcuts },
     {
-      label: "What's new in Paperwing",
+      label: "What's new in PaperForge",
       icon: icon('help', 16),
       run: () => void showWhatsNew(),
     },
@@ -6179,8 +6181,8 @@ function paletteCommands(): PaletteItem[] {
       ? [
           {
             label: knownUpdate()!.auto
-              ? `Update to Paperwing ${knownUpdate()!.version}`
-              : `Download Paperwing ${knownUpdate()!.version}`,
+              ? `Update to PaperForge ${knownUpdate()!.version}`
+              : `Download PaperForge ${knownUpdate()!.version}`,
             icon: icon('download', 16),
             run: () => getUpdate(knownUpdate()!),
           },

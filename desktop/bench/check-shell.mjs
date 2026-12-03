@@ -251,7 +251,7 @@ const dialog = await page.evaluate(() => {
   );
 });
 check(
-  dialog?.title === `What's new in Paperwing ${version}` &&
+  dialog?.title === `What's new in PaperForge ${version}` &&
     dialog.sections.length >= 2 &&
     dialog.items > 3,
   "What's new shows this version's notes",

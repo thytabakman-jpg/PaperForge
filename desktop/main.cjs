@@ -61,8 +61,8 @@ const IS_MAC = process.platform === 'darwin';
 
 function portableDataDir() {
   const appDir = path.dirname(process.execPath);
-  const beside = path.join(appDir, 'Paperwing Data');
-  // An existing "Paperwing Data" folder always wins
+  const beside = path.join(appDir, 'PaperForge Data');
+  // An existing "PaperForge Data" folder always wins
   if (fs.existsSync(beside)) return beside;
   // The Windows zip is the portable build: anything that wasn't put there
   // by the installer (which leaves an uninstaller beside the exe) keeps its
@@ -792,7 +792,7 @@ function createWindow() {
     minHeight: 620,
     // Hidden until the first screen is drawn (see revealMainWindow)
     show: false,
-    title: 'Paperwing',
+    title: 'PaperForge',
     backgroundColor: chromeColors().color,
     titleBarStyle: 'hidden',
     ...(IS_MAC
@@ -1757,7 +1757,7 @@ function buildMenu() {
       {
         label: app.name,
         submenu: [
-          item('About Paperwing', undefined, 'about'),
+          item('About PaperForge', undefined, 'about'),
           { type: 'separator' },
           item('Preferences…', 'Cmd+,', 'prefs'),
           { type: 'separator' },
@@ -1851,14 +1851,14 @@ function buildMenu() {
       {
         role: 'help',
         submenu: [
-          item("What's New in Paperwing", undefined, 'whatsNew'),
+          item("What's New in PaperForge", undefined, 'whatsNew'),
           item('Keyboard Shortcuts', undefined, 'shortcuts'),
           {
-            label: 'Paperwing Website',
+            label: 'PaperForge Website',
             click: () => shell.openExternal(pkg.homepage),
           },
           {
-            label: 'Paperwing on GitHub',
+            label: 'PaperForge on GitHub',
             click: () =>
               shell.openExternal(
                 `https://github.com/${pkg.paperwing.repository}`

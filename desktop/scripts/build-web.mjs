@@ -95,7 +95,7 @@ const env = {
   SIMPLE_MODE: 'true',
   // Tool pages in the desktop app's words (reskin/desktop-words.mjs)
   PAPERWING_DESKTOP: '1',
-  VITE_BRAND_NAME: 'Paperwing',
+  VITE_BRAND_NAME: 'PaperForge',
   DISABLE_GITHUB_STARS: 'true',
   NODE_OPTIONS: [process.env.NODE_OPTIONS, '--max-old-space-size=6144']
     .filter(Boolean)

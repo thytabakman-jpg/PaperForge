@@ -9,7 +9,7 @@ PaperForge is an open-source desktop PDF editor based on [Paperwing](https://git
 | | Paperwing (inherited baseline) | PaperForge |
 | --- | --- | --- |
 | Desktop PDF workspace and tools | Existing upstream implementation | Inherited; functional regression verification pending |
-| Local PDF processing | Existing local processing with some on-demand engine and font downloads | Inherited; no new processing engine |
+| Local PDF processing | Existing local processing with some on-demand engine and font downloads | Inherited; LibreOffice included in desktop packaging, pending build verification; no new processing engine |
 | Internal architecture | Existing upstream structure | Repair and consolidation pending |
 | MCP | Not established in the inherited release | Planned; not available yet |
 | Windows installer | Upstream releases | Not built or verified yet |
@@ -29,7 +29,7 @@ npm ci
 npm run dev
 ```
 
-The current build retains Paperwing's application identity and updater configuration. Do not distribute it as PaperForge 1.0 until those settings and release artefacts have been verified.
+The development baseline uses a separate PaperForge application and update identity. Windows installation, runtime behaviour and release artefacts are not yet qualified. Do not distribute it as a verified PaperForge 1.0 release.
 
 ## MCP configuration and privacy
 

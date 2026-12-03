@@ -1,3 +1,17 @@
+## PaperForge 1.0.0
+
+Development baseline derived from Paperwing 1.3.1. This is not a qualified public release.
+
+### Baseline changes
+
+- Isolate the installer, update feed, user profile and Windows thumbnail registration from Paperwing.
+- Include the inherited LibreOffice engine in the desktop package for offline Office conversion.
+- Preserve upstream source, authorship and native helpers. Native MCP and architectural improvements remain pending.
+
+<!-- end of the notes shown in the app -->
+
+## Inherited release notes (Paperwing)
+
 ## Paperwing 1.3.1
 
 Polish for 1.3: the scan dialog, dropdowns and the signing bar work and look the way the rest of

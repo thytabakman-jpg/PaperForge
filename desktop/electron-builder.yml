@@ -1,6 +1,6 @@
 # Paperwing desktop packaging (https://www.electron.build)
-appId: app.paperwing.desktop
-productName: Paperwing
+appId: app.paperforge.desktop
+productName: PaperForge
 copyright: Copyright © 2026 Rohan Vijaykumar · PDF engine © BentoPDF contributors
 
 directories:
@@ -27,10 +27,7 @@ extraResources:
     filter:
       - '**/*'
       - '!**/*.map'
-      # LibreOffice (~77 MB, used only by the Office → PDF tools) is
-      # downloaded on first use instead; see scripts/engine-info.mjs.
-      - '!libreoffice-wasm/soffice.wasm.gz'
-      - '!libreoffice-wasm/soffice.data.gz'
+      # Include LibreOffice so Office conversion works without a first-use download.
   - from: ../LICENSE
     to: LICENSE.txt
   - from: ../NOTICE.md
@@ -38,9 +35,8 @@ extraResources:
 
 fileAssociations:
   - ext: pdf
-    # Also the Windows ProgID; build/installer.nsh refers to it. Don't rename:
-    # it would break Paperwing as the default PDF app for existing users.
-    name: PDF Document
+    # Use a fork-specific Windows ProgID; keep in sync with installer.nsh.
+    name: PaperForge PDF Document
     description: PDF Document
     mimeType: application/pdf
     role: Editor
@@ -51,8 +47,8 @@ artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 # release workflow attaches latest.yml and the blockmaps to each release.
 publish:
   - provider: github
-    owner: rohanvijaykumar
-    repo: paperwing
+    owner: thytabakman-jpg
+    repo: PaperForge
 
 # Keep the download small: English UI strings only, best compression, and
 # drop Chromium components Paperwing never uses (see scripts/after-pack.cjs).
@@ -86,7 +82,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Paperwing
+  shortcutName: PaperForge
   artifactName: ${productName}-Setup-${version}-x64.${ext}
   license: ../LICENSE
   # Registers the File Explorer PDF thumbnail provider (see build/installer.nsh)
@@ -107,11 +103,11 @@ mac:
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
-    NSDocumentsFolderUsageDescription: Paperwing opens and saves PDF files you choose.
-    NSDownloadsFolderUsageDescription: Paperwing saves exported files to your Downloads folder.
-    # Network scanners (escl.cjs): macOS asks once before Paperwing may look
+    NSDocumentsFolderUsageDescription: PaperForge opens and saves PDF files you choose.
+    NSDownloadsFolderUsageDescription: PaperForge saves exported files to your Downloads folder.
+    # Network scanners (escl.cjs): macOS asks once before PaperForge may look
     # for them, and the services it looks for must be declared
-    NSLocalNetworkUsageDescription: Paperwing looks for scanners on your network so you can scan documents straight into a PDF.
+    NSLocalNetworkUsageDescription: PaperForge looks for scanners on your network so you can scan documents straight into a PDF.
     NSBonjourServices:
       - _uscan._tcp
       - _uscans._tcp

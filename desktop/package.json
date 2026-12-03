@@ -1,15 +1,15 @@
 {
-  "name": "paperwing",
-  "productName": "Paperwing",
-  "version": "1.3.1",
-  "description": "A free, open-source PDF editor for Windows and macOS, built on BentoPDF.",
+  "name": "paperforge",
+  "productName": "PaperForge",
+  "version": "1.0.0",
+  "description": "A local, open-source PDF editor based on Paperwing and BentoPDF.",
   "main": "main.cjs",
   "private": true,
   "license": "AGPL-3.0-only",
   "author": "Rohan Vijaykumar",
-  "homepage": "https://paperwingapp.com",
+  "homepage": "https://github.com/thytabakman-jpg/PaperForge",
   "paperwing": {
-    "repository": "rohanvijaykumar/paperwing"
+    "repository": "thytabakman-jpg/PaperForge"
   },
   "scripts": {
     "build:web": "node scripts/build-web.mjs",

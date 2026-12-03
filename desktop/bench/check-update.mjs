@@ -29,7 +29,7 @@ const check = (ok, label) => {
 // The feed: latest.yml and a stand-in installer
 const installer = randomBytes(256 * 1024);
 const sha512 = createHash('sha512').update(installer).digest('base64');
-const name = 'Paperwing-Setup-9.9.9-x64.exe';
+const name = 'PaperForge-Setup-9.9.9-x64.exe';
 const latest = `version: 9.9.9
 files:
   - url: ${name}
@@ -92,7 +92,7 @@ check(
   'checked the feed'
 );
 check(
-  /Paperwing 9\.9\.9 is available/.test(toast) && /Update/.test(toast),
+  /PaperForge 9\.9\.9 is available/.test(toast) && /Update/.test(toast),
   `update announced: "${toast}"`
 );
 await sleep(1500);
@@ -122,7 +122,7 @@ check(
   'Update downloads it'
 );
 check(
-  /Paperwing 9\.9\.9 is ready to install/.test(toast),
+  /PaperForge 9\.9\.9 is ready to install/.test(toast),
   `restart offered: "${toast}"`
 );
 

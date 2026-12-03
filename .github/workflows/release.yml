@@ -5,6 +5,7 @@ name: Release desktop apps
 on:
   push:
     tags: ['v*']
+    branches: ['main']
   workflow_dispatch:
 
 permissions:
@@ -97,7 +98,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: paperwing-${{ matrix.name }}
+          name: paperforge-${{ matrix.name }}
           if-no-files-found: error
           path: |
             desktop/release/*.exe
@@ -132,7 +133,7 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
               --title "Engine files ($TAG)" \
-              --notes "Downloaded automatically by Paperwing the first time you convert a Word, Excel or PowerPoint file. You don't need to download anything here."
+              --notes "Downloaded automatically by PaperForge the first time you convert a Word, Excel or PowerPoint file. You don't need to download anything here."
           fi
           # Upload only what's missing: re-uploading would briefly remove a
           # file that installed apps may be downloading
@@ -168,6 +169,6 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           draft: true
-          name: Paperwing ${{ github.ref_name }}
+          name: PaperForge ${{ github.ref_name }}
           body_path: docs/RELEASE_NOTES.md
           files: artifacts/*

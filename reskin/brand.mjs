@@ -17,8 +17,8 @@ const COPYRIGHT = /©|all rights reserved/i;
 /** Files BentoPDF's tools save under its name (whole names, so the
  * shortcuts' storage key, 'bentopdf_shortcuts', stays) */
 const FILE_NAMES = [
-  ['bentopdf-compare-export.pdf', 'paperwing-compare-export.pdf'],
-  ['bentopdf_shortcuts.json', 'paperwing_shortcuts.json'],
+  ['bentopdf-compare-export.pdf', 'paperforge-compare-export.pdf'],
+  ['bentopdf_shortcuts.json', 'paperforge_shortcuts.json'],
 ];
 
 /**
@@ -31,7 +31,7 @@ export function rebrand(text) {
   return text
     .split('\n')
     .map((line) =>
-      COPYRIGHT.test(line) ? line : line.replace(NAME, 'Paperwing')
+      COPYRIGHT.test(line) ? line : line.replace(NAME, 'PaperForge')
     )
     .join('\n');
 }
@@ -56,7 +56,7 @@ export function rebrandCode(code) {
  */
 export function rebrandStrings(json) {
   /** @type {(v: string) => string} */
-  const name = (v) => (COPYRIGHT.test(v) ? v : v.replace(NAME, 'Paperwing'));
+  const name = (v) => (COPYRIGHT.test(v) ? v : v.replace(NAME, 'PaperForge'));
   /** @type {(v: unknown) => unknown} */
   const walk = (v) =>
     typeof v === 'string'

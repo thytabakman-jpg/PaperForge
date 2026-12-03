@@ -13,7 +13,7 @@ export function releaseNotes(
   version: string
 ): { lead: string; body: HTMLElement } | null {
   const text = notes.split(END)[0].replace(/\r\n/g, '\n');
-  const title = /^## Paperwing (\S+)/m.exec(text);
+  const title = /^## (?:PaperForge|Paperwing) (\S+)/m.exec(text);
   if (title?.[1] !== version) return null;
   const blocks = text
     .slice(title.index + title[0].length)

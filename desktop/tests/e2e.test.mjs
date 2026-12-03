@@ -308,7 +308,7 @@ describe('Paperwing UI', () => {
 
   test('loads the home view and dismisses the launch screen', async () => {
     await openApp();
-    assert.equal(await page.title(), 'Paperwing');
+    assert.equal(await page.title(), 'PaperForge');
     assert.ok(await page.$('#view-home.is-active'));
     const cards = await page.$$('#rec-tools .rec-card');
     assert.ok(cards.length >= 3, 'recommended tools shown');

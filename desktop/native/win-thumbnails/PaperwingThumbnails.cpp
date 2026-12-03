@@ -18,9 +18,9 @@
 #include <new>
 #include <vector>
 
-// {4EB59494-E569-4EDF-B77F-06CEDDC45EE2}
+// {8C7A2F13-2D4B-4E86-9C11-B357A6D02F40}
 static const CLSID CLSID_PaperwingThumbnails = {
-    0x4eb59494, 0xe569, 0x4edf, {0xb7, 0x7f, 0x06, 0xce, 0xdd, 0xc4, 0x5e, 0xe2}};
+    0x8c7a2f13, 0x2d4b, 0x4e86, {0x9c, 0x11, 0xb3, 0x57, 0xa6, 0xd0, 0x2f, 0x40}};
 
 static HMODULE g_module = nullptr;
 static long g_locks = 0;  // live objects + IClassFactory::LockServer

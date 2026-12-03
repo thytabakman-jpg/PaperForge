@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { rebrand, rebrandCode, rebrandStrings } from '../../reskin/brand.mjs';
 
-describe("Paperwing's name in BentoPDF's pages and code", () => {
+describe("PaperForge's name in BentoPDF's pages and code", () => {
   it('replaces the name', () => {
     expect(rebrand('<title>Merge PDF | BentoPDF</title>')).toBe(
-      '<title>Merge PDF | Paperwing</title>'
+      '<title>Merge PDF | PaperForge</title>'
     );
     expect(rebrand("so BentoPDF can't also remove")).toBe(
-      "so Paperwing can't also remove"
+      "so PaperForge can't also remove"
     );
   });
 
@@ -31,7 +31,7 @@ describe("Paperwing's name in BentoPDF's pages and code", () => {
     const code =
       "download(blob, 'bentopdf-compare-export.pdf'); save('bentopdf_shortcuts.json'); const STORAGE_KEY = 'bentopdf_shortcuts';";
     expect(rebrandCode(code)).toBe(
-      "download(blob, 'paperwing-compare-export.pdf'); save('paperwing_shortcuts.json'); const STORAGE_KEY = 'bentopdf_shortcuts';"
+      "download(blob, 'paperforge-compare-export.pdf'); save('paperforge_shortcuts.json'); const STORAGE_KEY = 'bentopdf_shortcuts';"
     );
   });
 
@@ -43,8 +43,8 @@ describe("Paperwing's name in BentoPDF's pages and code", () => {
         footer: '© 2026 BentoPDF. All rights reserved.',
       })
     ).toEqual({
-      aboutBentoPDF: 'Paperwing',
-      nested: { title: 'Why Paperwing?', list: ['Paperwing', 1, null] },
+      aboutBentoPDF: 'PaperForge',
+      nested: { title: 'Why PaperForge?', list: ['PaperForge', 1, null] },
       footer: '© 2026 BentoPDF. All rights reserved.',
     });
   });
@@ -55,10 +55,10 @@ describe("Paperwing's name in BentoPDF's pages and code", () => {
       [key]: 'Er is een nieuwe versie van BentoPDF.',
     });
     expect(branded).toEqual({
-      [rebrandCode(key)]: 'Er is een nieuwe versie van Paperwing.',
+      [rebrandCode(key)]: 'Er is een nieuwe versie van PaperForge.',
     });
     expect(rebrandCode(key)).toBe(
-      'A new version of Paperwing is available. Reload to update?'
+      'A new version of PaperForge is available. Reload to update?'
     );
   });
 });
