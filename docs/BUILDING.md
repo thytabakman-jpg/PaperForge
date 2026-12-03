@@ -205,7 +205,9 @@ In GitHub Actions, add these as repository secrets and expose them as environmen
 
 ## Releasing
 
-1. Update `version` in `desktop/package.json` and add a section to `CHANGELOG.md`.
+PaperForge's application version is owned by `desktop/package.json` and its lockfile. The root package version identifies the inherited BentoPDF layer; it is not the desktop release version. The old root release commands (`npm run release`, `release:minor`, and `release:major`) are retained as non-mutating guidance to prevent an accidental upstream-version bump, Git push, or tag. The obsolete root `obfuscate` alias had no implementation and is removed.
+
+1. Update the desktop version and lockfile together with `npm --prefix desktop version patch --no-git-tag-version --ignore-scripts` (use `minor` or `major` for the appropriate release), and add a section to `CHANGELOG.md`.
 2. Update `docs/RELEASE_NOTES.md` (it becomes the GitHub release description).
    Run `node desktop/scripts/contributors.mjs` and add anyone new to `CONTRIBUTORS.md` (code, and
    bug reports that were fixed).
