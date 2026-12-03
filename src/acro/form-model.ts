@@ -8,14 +8,7 @@
 import type { FormValue, PageWidget } from './viewer';
 import type { FieldMeta } from './forms';
 
-export type FieldKind =
-  | 'text'
-  | 'checkbox'
-  | 'radio'
-  | 'dropdown'
-  | 'list'
-  | 'button'
-  | 'signature';
+export type FieldKind = FieldMeta['kind'];
 
 /** A text field's text, whether a checkbox is ticked, or which radio button
  *  or option is chosen (-1: none) */
