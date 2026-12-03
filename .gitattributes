@@ -1,0 +1,5 @@
+# Shared upstream PDF.js resources are verified against exact Git blob bytes.
+# Prevent Windows checkout from altering their text files or licence notices.
+public/pdfjs-viewer/cmaps/** -text
+public/pdfjs-viewer/images/** -text
+public/pdfjs-viewer/standard_fonts/** -text

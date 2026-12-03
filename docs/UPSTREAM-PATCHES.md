@@ -37,6 +37,8 @@ The upstream commits Paperwing cherry-picked before 2.8.11 (the annotation viewe
 
 PaperForge retains both upstream viewer implementations, including their JavaScript, CSS, source maps and notices. The annotation viewer's 246 byte-identical character maps, interface images and standard-font files are maintained once under `public/pdfjs-viewer/`. The pinned Git-blob manifest in `scripts/pdfjs-shared-assets.json` records each original identity. The Vite plugin serves the original paths in development and emits exact copies at those paths during builds; no network access or symlinks are needed. The original licence files remain in the canonical source and are emitted at both runtime locations.
 
+The scoped root `.gitattributes` disables newline conversion for these canonical resources, preserving the manifest's exact bytes on Windows as well as macOS and Linux.
+
 When updating either viewer, reassess the affected manifest entries against both upstream distributions before changing the hash or restoring a distinct asset. A changed or missing canonical asset fails the build instead of silently mixing viewer versions.
 
 ## Paperwing's name in BentoPDF's tools

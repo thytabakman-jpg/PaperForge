@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Preserve exact shared PDF.js asset bytes on Windows checkouts, including original licence text, to avoid build failures caused by newline conversion.
+
 - Consolidate 246 identical PDF.js viewer assets into one maintained source, preserving original local runtime paths, bytes and licences. Add asset regression checks to development and release workflows.
 
 - Prevent concurrent batch exports from overwriting documents with the same name; preserve ordinary atomic saves and recovery after save failures.
