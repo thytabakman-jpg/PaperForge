@@ -48,8 +48,7 @@ import { RedactNode } from './redact-node';
 import { RepairNode } from './repair-node';
 import { PdfToTextNode, PdfToMarkdownNode } from './pdf-text-output-nodes';
 import { PdfToDocxNode } from './pdf-to-docx-node';
-import { PdfToXlsxNode } from './pdf-to-xlsx-node';
-import { PdfToCsvNode } from './pdf-to-csv-node';
+import { PdfToXlsxNode, PdfToCsvNode } from './pdf-table-output-nodes';
 import { PdfToSvgNode } from './pdf-to-svg-node';
 import { ExtractImagesNode } from './extract-images-node';
 import {
