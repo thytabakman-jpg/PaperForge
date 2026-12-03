@@ -42,8 +42,8 @@ export function parseRangeGroups(
     if (trimmedRange.includes('-')) {
       const [start, end] = trimmedRange.split('-').map(Number);
       if (
-        isNaN(start) ||
-        isNaN(end) ||
+        !Number.isInteger(start) ||
+        !Number.isInteger(end) ||
         start < 1 ||
         end > totalPages ||
         start > end
@@ -52,7 +52,8 @@ export function parseRangeGroups(
       for (let i = start; i <= end; i++) groupIndices.push(i - 1);
     } else {
       const pageNum = Number(trimmedRange);
-      if (isNaN(pageNum) || pageNum < 1 || pageNum > totalPages) continue;
+      if (!Number.isInteger(pageNum) || pageNum < 1 || pageNum > totalPages)
+        continue;
       groupIndices.push(pageNum - 1);
     }
 
