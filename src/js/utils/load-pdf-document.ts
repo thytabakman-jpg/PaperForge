@@ -6,39 +6,40 @@ import { trText } from '../i18n/i18n.js';
 type LoadOptions = Parameters<typeof PDFDocument.load>[1];
 type PDFDocumentInstance = Awaited<ReturnType<typeof PDFDocument.load>>;
 
+let qpdfOperationId = 0;
+
 async function runQpdf(
   pdf: Uint8Array,
   args: string[]
 ): Promise<Uint8Array | null> {
+  // The engine is shared; never read an earlier operation's output file.
+  const prefix = `/paperforge-repair-${++qpdfOperationId}`;
+  const input = `${prefix}-input.pdf`;
+  const output = `${prefix}-output.pdf`;
   try {
     const qpdf = await initializeQpdf();
-    qpdf.FS.writeFile('/input.pdf', pdf);
-
     try {
-      qpdf.callMain(['/input.pdf', ...args, '/output.pdf']);
-    } catch (e) {
-      console.warn('[loadPdfDocument] qpdf repair warning:', e);
+      qpdf.FS.writeFile(input, pdf);
+      try {
+        qpdf.callMain([input, ...args, output]);
+      } catch (e) {
+        console.warn('[loadPdfDocument] qpdf repair warning:', e);
+      }
+      try {
+        return qpdf.FS.readFile(output, { encoding: 'binary' });
+      } catch (e) {
+        console.warn('[loadPdfDocument] Failed to read repaired output:', e);
+        return null;
+      }
+    } finally {
+      for (const file of [input, output]) {
+        try {
+          qpdf.FS.unlink(file);
+        } catch (e) {
+          console.warn('[loadPdfDocument] Cleanup error:', e);
+        }
+      }
     }
-
-    let repaired: Uint8Array | null = null;
-    try {
-      repaired = qpdf.FS.readFile('/output.pdf', { encoding: 'binary' });
-    } catch (e) {
-      console.warn('[loadPdfDocument] Failed to read repaired output:', e);
-    }
-
-    try {
-      qpdf.FS.unlink('/input.pdf');
-    } catch (e) {
-      console.warn('[loadPdfDocument] Cleanup error:', e);
-    }
-    try {
-      qpdf.FS.unlink('/output.pdf');
-    } catch (e) {
-      console.warn('[loadPdfDocument] Cleanup error:', e);
-    }
-
-    return repaired;
   } catch (e) {
     console.warn('[loadPdfDocument] qpdf not available for repair:', e);
     return null;

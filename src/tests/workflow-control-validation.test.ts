@@ -379,7 +379,7 @@ describe('consolidated PDF table output workflows', () => {
     const types = ['PdfToCsvNode', 'PdfToXlsxNode'];
     const nodes = await loadNodes(workflowJson(types.map(type => ({ type, controls: {} }))));
     expect(nodes.map(node => node.nodeType)).toEqual(types);
-    expect(nodes.map(node => node.label)).toEqual(['PDF to CSV', 'PDF to Excel']);
+    expect(nodes.map(node => node.label)).toEqual(['PDF to CSV', 'PDF to XLSX']);
     expect(nodes.map(node => Object.keys(node.inputs))).toEqual([['pdf'], ['pdf']]);
   });
 });

@@ -6,6 +6,8 @@ PaperForge is an open-source desktop PDF editor based on [Paperwing](https://git
 
 ## What PaperForge improves
 
+- **Isolated PDF repair outputs:** each shared qpdf repair uses distinct temporary paths and attempts cleanup after failures, preventing an earlier document's output from being mistaken for the current result.
+
 - **Consistent colour-processing architecture:** greyscale, colour inversion and adjustment workflow nodes share page-rendering code while retaining separate scales, encoders, controls and output dimensions.
 
 - **Shared table extraction:** CSV and Excel workflow conversion use one PDF table traversal and document cleanup lifecycle while retaining their separate export policies.
