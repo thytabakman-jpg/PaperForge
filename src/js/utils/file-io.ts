@@ -1,12 +1,15 @@
 export const downloadFile = (blob: Blob, filename: string): void => {
-  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const url = URL.createObjectURL(blob);
+  try {
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+  } finally {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
 };
 
 export const readFileAsArrayBuffer = (
@@ -16,6 +19,7 @@ export const readFileAsArrayBuffer = (
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as ArrayBuffer | null);
     reader.onerror = (error) => reject(error);
+    reader.onabort = () => reject(new DOMException('File read aborted', 'AbortError'));
     reader.readAsArrayBuffer(file);
   });
 };
