@@ -6047,6 +6047,12 @@
     ],
     "fileCount": 1
   },
+  "PDF repair failed.": {
+    "files": [
+      "utils/load-pdf-document.ts"
+    ],
+    "fileCount": 1
+  },
   "PDF restrictions removed successfully! The file is now fully editable and printable.": {
     "files": [
       "logic/remove-restrictions-page.ts"
