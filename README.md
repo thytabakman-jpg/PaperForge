@@ -6,6 +6,8 @@ PaperForge is an open-source desktop PDF editor based on [Paperwing](https://git
 
 ## What PaperForge improves
 
+- **Clearer page-editing state ownership:** blank-page insertion, single-page combination, page division and deletion share a common document-state type family, retaining each tool's existing interface.
+
 - **Consistent text extraction workflows:** PDF-to-text and PDF-to-Markdown share one extraction and download lifecycle, retaining their distinct file formats, conversion options and saved workflow identities.
 
 - **Simpler e-book conversion maintenance:** EPUB, MOBI, FB2 and comic archive workflow inputs share one conversion and file-management lifecycle, preserving their format-specific behaviour.

@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Consolidate four page-editing state type files into one responsibility-based module. Preserve all exported interface names and fields; share document and page-count state definitions.
+
 - Consolidate PDF-to-text and PDF-to-Markdown workflow nodes into one text-output module. Preserve output formats, extraction settings, batch ZIP naming and workflow identities; add registry regression coverage.
 
 - Consolidate four e-book and comic archive workflow nodes into one shared conversion module. Preserve format selection, filenames, conversion parameters and workflow identities; add regression coverage. Keep XPS repair and XML text conversion separate.
