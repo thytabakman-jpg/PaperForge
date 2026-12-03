@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Prevent overlapping recovery saves and discards from leaving stale documents; keep PDF and metadata updates ordered and preserve recent recovery pairs during expiry. Extract recovery storage from the desktop controller and add six regression tests.
+
 - Preserve exact shared PDF.js asset bytes on Windows checkouts, including original licence text, to avoid build failures caused by newline conversion.
 
 - Consolidate 246 identical PDF.js viewer assets into one maintained source, preserving original local runtime paths, bytes and licences. Add asset regression checks to development and release workflows.

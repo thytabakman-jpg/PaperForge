@@ -42,7 +42,7 @@ jobs:
         run: npm run test:run
 
       - name: PDF file persistence regression tests
-        run: node --test desktop/tests/file-storage.test.mjs
+        run: node --test desktop/tests/file-storage.test.mjs desktop/tests/recovery.test.mjs
 
       - name: Verify shared PDF.js asset contract
         run: node --test scripts/pdfjs-shared-assets.test.mjs

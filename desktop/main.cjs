@@ -35,6 +35,7 @@ const {
 const dns = require('node:dns/promises');
 const { createScanning } = require('./scan.cjs');
 const { pathKey, writeAtomic, saveUniquePdf } = require('./file-storage.cjs');
+const { createRecoveryStore, isRecoveryId } = require('./recovery.cjs');
 
 /** PAPERWING_TRACE=1 prints startup timings (ms since the process started) */
 const trace = process.env.PAPERWING_TRACE
@@ -1468,73 +1469,28 @@ ipcMain.handle('paperwing:allow-path', (e, filePath) => {
  * soon as the document is saved or discarded; anything left behind is
  * reopened at the next launch, and removed after RECOVERY_MAX_AGE.
  */
-const RECOVERY_DIR = () => path.join(app.getPath('userData'), 'Unsaved');
-const RECOVERY_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
-const isRecoveryId = (id) =>
-  typeof id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(id);
-const recoveryFile = (id, ext) => path.join(RECOVERY_DIR(), `${id}.${ext}`);
+const recovery = createRecoveryStore(() => path.join(app.getPath('userData'), 'Unsaved'));
 
 ipcMain.handle('paperwing:recovery-save', async (e, id, name, data) => {
   if (!senderIsApp(e) || !isRecoveryId(id) || typeof name !== 'string')
     return false;
-  await fsp.mkdir(RECOVERY_DIR(), { recursive: true });
-  await writeAtomic(recoveryFile(id, 'pdf'), data);
-  await fsp.writeFile(
-    recoveryFile(id, 'json'),
-    JSON.stringify({ name: name.slice(0, 255), savedAt: Date.now() })
-  );
-  return true;
+  return recovery.save(id, name, data);
 });
 
 ipcMain.handle('paperwing:recovery-list', async (e) => {
   if (!senderIsApp(e)) return [];
-  const names = await fsp.readdir(RECOVERY_DIR()).catch(() => []);
-  const found = [];
-  for (const file of names) {
-    const id = file.replace(/\.json$/, '');
-    if (id === file || !isRecoveryId(id)) continue;
-    try {
-      const meta = JSON.parse(
-        await fsp.readFile(recoveryFile(id, 'json'), 'utf8')
-      );
-      await fsp.access(recoveryFile(id, 'pdf'));
-      found.push({
-        id,
-        name: String(meta.name || 'Untitled.pdf'),
-        savedAt: Number(meta.savedAt) || 0,
-      });
-    } catch {
-      /* incomplete copy */
-    }
-  }
-  return found.sort((a, b) => a.savedAt - b.savedAt);
+  return recovery.list();
 });
 
 ipcMain.handle('paperwing:recovery-read', async (e, id) => {
   if (!senderIsApp(e) || !isRecoveryId(id)) return null;
-  return fsp.readFile(recoveryFile(id, 'pdf')).catch(() => null);
+  return recovery.read(id);
 });
 
 ipcMain.handle('paperwing:recovery-delete', async (e, id) => {
   if (!senderIsApp(e) || !isRecoveryId(id)) return;
-  await Promise.all(
-    ['pdf', 'json'].map((ext) => fsp.rm(recoveryFile(id, ext), { force: true }))
-  );
+  await recovery.remove(id);
 });
-
-/** Removes recovery copies nobody came back for */
-async function pruneRecovery() {
-  const dir = RECOVERY_DIR();
-  const names = await fsp.readdir(dir).catch(() => []);
-  const now = Date.now();
-  await Promise.all(
-    names.map(async (file) => {
-      const full = path.join(dir, file);
-      const { mtimeMs } = await fsp.stat(full).catch(() => ({ mtimeMs: now }));
-      if (now - mtimeMs > RECOVERY_MAX_AGE) await fsp.rm(full, { force: true });
-    })
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Updates                                                             */
@@ -1868,7 +1824,7 @@ app.whenReady().then(() => {
   createWindow();
   setTimeout(() => {
     pruneOldEngines().catch(() => {});
-    pruneRecovery().catch(() => {});
+    recovery.prune().catch(() => {});
   }, 10000);
 
   app.on('activate', () => {
