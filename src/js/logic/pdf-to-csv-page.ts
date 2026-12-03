@@ -2,6 +2,7 @@ import { showLoader, hideLoader, showAlert } from '../ui.js';
 import { downloadFile, formatBytes } from '../utils/helpers.js';
 import { createIcons, icons } from 'lucide';
 import { loadPyMuPDF } from '../utils/pymupdf-loader.js';
+import { visitPdfTables, tableToCsv } from '../utils/pdf-table-extraction.js';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import { trText, onPageReady } from '../i18n/i18n.js';
 
@@ -56,26 +57,6 @@ const resetState = () => {
   updateUI();
 };
 
-function tableToCsv(rows: (string | null)[][]): string {
-  return rows
-    .map((row) =>
-      row
-        .map((cell) => {
-          const cellStr = cell ?? '';
-          if (
-            cellStr.includes(',') ||
-            cellStr.includes('"') ||
-            cellStr.includes('\n')
-          ) {
-            return `"${cellStr.replace(/"/g, '""')}"`;
-          }
-          return cellStr;
-        })
-        .join(',')
-    )
-    .join('\n');
-}
-
 async function convert() {
   if (!file) {
     showAlert('No File', 'Please upload a PDF file first.');
@@ -95,27 +76,18 @@ async function convert() {
 
     showLoader('Extracting tables...');
 
-    const doc = await pymupdf.open(file);
-    const pageCount = doc.pageCount;
     const baseName = file.name.replace(/\.[^/.]+$/, '');
 
     const allRows: (string | null)[][] = [];
 
-    for (let i = 0; i < pageCount; i++) {
-      showLoader(
-        trText('Scanning page {{n}} of {{pageCount}}...', {
-          n: i + 1,
-          pageCount,
-        })
-      );
-      const page = doc.getPage(i);
-      const tables = page.findTables();
-
-      tables.forEach((table) => {
+    await visitPdfTables(pymupdf, file, (table) => {
         allRows.push(...table.rows);
         allRows.push([]);
+      }, (n, pageCount) => {
+        showLoader(
+          trText('Scanning page {{n}} of {{pageCount}}...', { n, pageCount })
+        );
       });
-    }
 
     if (allRows.length === 0) {
       showAlert('No Tables Found', 'No tables were detected in this PDF.');

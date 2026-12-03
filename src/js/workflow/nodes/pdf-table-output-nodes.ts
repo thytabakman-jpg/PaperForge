@@ -5,46 +5,8 @@ import type { SocketData } from '../types';
 import { requirePdfInput, extractAllPdfs } from '../types';
 import { downloadFile } from '../../utils/helpers.js';
 import { loadPyMuPDF } from '../../utils/pymupdf-loader.js';
+import { visitPdfTables, tableToCsv } from '../../utils/pdf-table-extraction.js';
 import { wfError } from '../errors';
-
-type TableRows = (string | null)[][];
-
-async function visitPdfTables(
-  bytes: Uint8Array,
-  visit: (rows: TableRows, page: number) => void
-): Promise<void> {
-  const pymupdf = await loadPyMuPDF();
-  const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
-  const doc = await pymupdf.open(blob);
-  try {
-    const pageCount = doc.pageCount;
-    for (let i = 0; i < pageCount; i++) {
-      const page = doc.getPage(i);
-      const tables = page.findTables();
-      tables.forEach((table: { rows: TableRows }) => {
-        visit(table.rows, i + 1);
-      });
-    }
-  } finally {
-    doc.close();
-  }
-}
-
-function tableToCsv(rows: (string | null)[][]): string {
-  return rows
-    .map((row) =>
-      row
-        .map((cell) => {
-          const str = String(cell ?? '');
-          if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-            return `"${str.replace(/"/g, '""')}"`;
-          }
-          return str;
-        })
-        .join(',')
-    )
-    .join('\n');
-}
 
 export class PdfToCsvNode extends BaseWorkflowNode {
   readonly category = 'Output' as const;
@@ -59,7 +21,9 @@ export class PdfToCsvNode extends BaseWorkflowNode {
   private async extractTables(bytes: Uint8Array): Promise<(string | null)[][]> {
     const allRows: (string | null)[][] = [];
 
-    await visitPdfTables(bytes, (rows) => allRows.push(...rows));
+    const pymupdf = await loadPyMuPDF();
+    const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
+    await visitPdfTables(pymupdf, blob, (table) => allRows.push(...table.rows));
 
     return allRows;
   }
@@ -118,7 +82,11 @@ export class PdfToXlsxNode extends BaseWorkflowNode {
 
     const allTables: TableData[] = [];
 
-    await visitPdfTables(bytes, (rows, page) => allTables.push({ page, rows }));
+    const pymupdf = await loadPyMuPDF();
+    const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
+    await visitPdfTables(pymupdf, blob, (table, page) => {
+      allTables.push({ page, rows: table.rows });
+    });
 
     if (allTables.length === 0) {
       throw new Error(wfError('pdfToXlsxNoTables', { file: filename }));

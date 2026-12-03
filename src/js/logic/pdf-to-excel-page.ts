@@ -2,6 +2,7 @@ import { showLoader, hideLoader, showAlert } from '../ui.js';
 import { downloadFile, formatBytes } from '../utils/helpers.js';
 import { createIcons, icons } from 'lucide';
 import { loadPyMuPDF } from '../utils/pymupdf-loader.js';
+import { visitPdfTables } from '../utils/pdf-table-extraction.js';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import * as XLSX from 'xlsx';
 import { trText, onPageReady } from '../i18n/i18n.js';
@@ -76,8 +77,6 @@ async function convert() {
 
     showLoader('Extracting tables...');
 
-    const doc = await pymupdf.open(file);
-    const pageCount = doc.pageCount;
     const baseName = file.name.replace(/\.[^/.]+$/, '');
 
     interface TableData {
@@ -87,23 +86,13 @@ async function convert() {
 
     const allTables: TableData[] = [];
 
-    for (let i = 0; i < pageCount; i++) {
-      showLoader(
-        trText('Scanning page {{n}} of {{pageCount}}...', {
-          n: i + 1,
-          pageCount,
-        })
-      );
-      const page = doc.getPage(i);
-      const tables = page.findTables();
-
-      tables.forEach((table) => {
-        allTables.push({
-          page: i + 1,
-          rows: table.rows,
-        });
+    await visitPdfTables(pymupdf, file, (table, page) => {
+        allTables.push({ page, rows: table.rows });
+      }, (n, pageCount) => {
+        showLoader(
+          trText('Scanning page {{n}} of {{pageCount}}...', { n, pageCount })
+        );
       });
-    }
 
     if (allTables.length === 0) {
       showAlert('No Tables Found', 'No tables were detected in this PDF.');

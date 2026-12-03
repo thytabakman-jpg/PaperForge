@@ -3,6 +3,7 @@ import { downloadFile, formatBytes } from '../utils/helpers.js';
 import { createIcons, icons } from 'lucide';
 import JSZip from 'jszip';
 import { loadPyMuPDF } from '../utils/pymupdf-loader.js';
+import { visitPdfTables, tableToCsv } from '../utils/pdf-table-extraction.js';
 import { loadPdfWithPasswordPrompt } from '../utils/password-prompt.js';
 import { trText, onPageReady } from '../i18n/i18n.js';
 
@@ -57,26 +58,6 @@ const resetState = () => {
   updateUI();
 };
 
-function tableToCsv(rows: (string | null)[][]): string {
-  return rows
-    .map((row) =>
-      row
-        .map((cell) => {
-          const cellStr = cell ?? '';
-          if (
-            cellStr.includes(',') ||
-            cellStr.includes('"') ||
-            cellStr.includes('\n')
-          ) {
-            return `"${cellStr.replace(/"/g, '""')}"`;
-          }
-          return cellStr;
-        })
-        .join(',')
-    )
-    .join('\n');
-}
-
 async function extract() {
   if (!file) {
     showAlert('No File', 'Please upload a PDF file first.');
@@ -103,8 +84,6 @@ async function extract() {
 
     showLoader('Extracting tables...');
 
-    const doc = await pymupdf.open(file);
-    const pageCount = doc.pageCount;
     const baseName = file.name.replace(/\.[^/.]+$/, '');
 
     interface TableData {
@@ -118,27 +97,20 @@ async function extract() {
 
     const allTables: TableData[] = [];
 
-    for (let i = 0; i < pageCount; i++) {
-      showLoader(
-        trText('Scanning page {{n}} of {{pageCount}}...', {
-          n: i + 1,
-          pageCount,
-        })
-      );
-      const page = doc.getPage(i);
-      const tables = page.findTables();
-
-      tables.forEach((table, tableIdx) => {
+    await visitPdfTables(pymupdf, file, (table, page, tableIndex) => {
         allTables.push({
-          page: i + 1,
-          tableIndex: tableIdx + 1,
+          page,
+          tableIndex,
           rows: table.rows,
           markdown: table.markdown,
           rowCount: table.rowCount,
           colCount: table.colCount,
         });
+      }, (n, pageCount) => {
+        showLoader(
+          trText('Scanning page {{n}} of {{pageCount}}...', { n, pageCount })
+        );
       });
-    }
 
     if (allTables.length === 0) {
       showAlert('No Tables Found', 'No tables were detected in this PDF.');

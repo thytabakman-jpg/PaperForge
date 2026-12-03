@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Share PDF table traversal and CSV serialization across standalone CSV, Excel and Extract Tables tools and workflow output nodes. Close each opened PyMuPDF document on success and failure; preserve progress reporting and format-specific export policies. Add shared utility regression tests.
+
 - Share the single-file and batch Office conversion page lifecycle for ODG, ODP, ODS, WPD, WPS and Pages while preserving each existing entry point, format filter, translation keys and error message policy. Apply the existing collision-safe ZIP filename allocator consistently so same-named ODG, ODP and ODS inputs no longer overwrite one another in batch exports.
 
 - Isolate qpdf repair input and output paths per operation; attempt cleanup on write failure and reject missing current output instead of reusing stale bytes. Add focused failure-path regression coverage. Correct the CSV/Excel registry test to expect the unchanged XLSX label.
