@@ -16,7 +16,6 @@
     "build:all": "COMPRESSION_MODE=all npm run build",
     "build:production": "VITE_USE_CDN=true npm run build:with-docs",
     "preview": "vite preview",
-    "obfuscate": "node scripts/build.mjs",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
