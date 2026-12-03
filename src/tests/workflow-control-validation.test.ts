@@ -342,3 +342,21 @@ describe('grouped page and download workflow nodes', () => {
     expect(nodes.map(node => node.nodeType)).toEqual(types);
   });
 });
+
+
+describe('consolidated e-book workflow nodes', () => {
+  it('retains e-book and comic archive workflow identities and input filters', async () => {
+    const types = ['EpubToPdfNode', 'MobiToPdfNode', 'Fb2ToPdfNode', 'CbzToPdfNode'];
+    const nodes = await loadNodes(workflowJson(types.map(type => ({ type, controls: {} }))));
+    expect(nodes.map(node => node.nodeType)).toEqual(types);
+    const input = ['book.epub', 'book.EPUB', 'book.MOBI', 'book.FB2', 'comic.CBZ', 'comic.CBR', 'bad.pdf'].map(name => new File(['x'], name));
+    type BookInput = BaseWorkflowNode & {
+      addFiles(files: File[]): Promise<void>;
+      getFilenames(): string[];
+    };
+    for (const node of nodes as BookInput[]) await node.addFiles(input);
+    expect((nodes as BookInput[]).map(node => node.getFilenames())).toEqual([
+      ['book.epub'], ['book.MOBI'], ['book.FB2'], ['comic.CBZ', 'comic.CBR'],
+    ]);
+  });
+});

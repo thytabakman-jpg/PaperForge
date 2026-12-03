@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Consolidate four e-book and comic archive workflow nodes into one shared conversion module. Preserve format selection, filenames, conversion parameters and workflow identities; add regression coverage. Keep XPS repair and XML text conversion separate.
+
 - Consolidate ten page organization and download workflow-node files into two responsibility-based modules, preserving every original class body and existing registry behaviour. Add workflow import regression coverage.
 
 - Consolidate nine Office conversion workflow-node files into a single responsibility-based module. Preserve format-specific filters, filename policies and workflow identities; share the common LibreOffice conversion lifecycle and add import and input-state regression tests.

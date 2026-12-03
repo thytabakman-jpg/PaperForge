@@ -10,9 +10,6 @@ import {
 } from './download-nodes';
 import { PdfToImagesNode } from './pdf-to-images-node';
 import { AlternateMergeNode } from './alternate-merge-node';
-
-
-
 import {
   ReversePagesNode,
   RotateNode,
@@ -69,7 +66,12 @@ import {
 } from './office-conversion-nodes';
 import { TextToPdfNode } from './text-to-pdf-node';
 import { SvgToPdfNode } from './svg-to-pdf-node';
-import { EpubToPdfNode } from './epub-to-pdf-node';
+import {
+  EpubToPdfNode,
+  MobiToPdfNode,
+  Fb2ToPdfNode,
+  CbzToPdfNode,
+} from './ebook-conversion-nodes';
 import { LinearizeNode } from './linearize-node';
 import { DeskewNode } from './deskew-node';
 import { PdfToPdfANode } from './pdf-to-pdfa-node';
@@ -80,18 +82,9 @@ import { FontToOutlineNode } from './font-to-outline-node';
 import { TableOfContentsNode } from './table-of-contents-node';
 import { EmailToPdfNode } from './email-to-pdf-node';
 import { XpsToPdfNode } from './xps-to-pdf-node';
-import { MobiToPdfNode } from './mobi-to-pdf-node';
-import { Fb2ToPdfNode } from './fb2-to-pdf-node';
-import { CbzToPdfNode } from './cbz-to-pdf-node';
 import { MarkdownToPdfNode } from './markdown-to-pdf-node';
 import { JsonToPdfNode } from './json-to-pdf-node';
 import { XmlToPdfNode } from './xml-to-pdf-node';
-
-
-
-
-
-
 
 export interface NodeRegistryEntry {
   label: string;
