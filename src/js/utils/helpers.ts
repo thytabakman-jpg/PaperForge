@@ -93,50 +93,7 @@ export const readFileAsArrayBuffer = (
   });
 };
 
-export function parsePageRanges(
-  rangeString: string,
-  totalPages: number
-): number[] {
-  if (!rangeString || rangeString.trim() === '') {
-    return Array.from({ length: totalPages }, (_, i) => i);
-  }
-
-  const indices = new Set<number>();
-  const parts = rangeString.split(',');
-
-  for (const part of parts) {
-    const trimmedPart = part.trim();
-    if (!trimmedPart) continue;
-
-    if (trimmedPart.includes('-')) {
-      const [start, end] = trimmedPart.split('-').map(Number);
-      if (
-        isNaN(start) ||
-        isNaN(end) ||
-        start < 1 ||
-        end > totalPages ||
-        start > end
-      ) {
-        console.warn(`Invalid range skipped: ${trimmedPart}`);
-        continue;
-      }
-
-      for (let i = start; i <= end; i++) {
-        indices.add(i - 1);
-      }
-    } else {
-      const pageNum = Number(trimmedPart);
-
-      if (isNaN(pageNum) || pageNum < 1 || pageNum > totalPages) {
-        console.warn(`Invalid page number skipped: ${trimmedPart}`);
-        continue;
-      }
-      indices.add(pageNum - 1);
-    }
-  }
-
-  return Array.from(indices).sort((a, b) => a - b);
-}
+export { parsePageRanges } from './page-ranges.js';
 
 /**
  * Formats an ISO 8601 date string (e.g., "2008-02-21T17:15:56-08:00")

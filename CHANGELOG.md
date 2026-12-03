@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Isolate Ghostscript conversion temporary files, share raw engine initialization, and guarantee cleanup after failed writes, output reads, or ICC loading. Centralize the existing general page-range policy while retaining its compatibility export.
+
 - Route standalone PDF repair and workflow repair through the shared isolated qpdf lifecycle; retain lenient warning recovery and strict workflow error propagation. Add regression checks for both policies.
 
 - Remove superseded commented TypeScript configuration, bookmark-title implementation and inactive Markdown converter import. Retain the original text in Git history; no executable statements or active compiler options changed.

@@ -22,7 +22,24 @@ interface GhostscriptModule {
 
 export type PdfALevel = 'PDF/A-1b' | 'PDF/A-2b' | 'PDF/A-3b';
 
+function cleanupGhostscriptFiles(gs: GhostscriptModule, paths: string[]): void {
+  for (const path of paths) {
+    try {
+      gs.FS.unlink(path);
+    } catch (e) {
+      console.warn('[Ghostscript] Failed to clean up temp file:', e);
+    }
+  }
+}
+
+let ghostscriptOperationId = 0;
+
+function operationPrefix(): string {
+  return `/tmp/paperforge-gs-${++ghostscriptOperationId}`;
+}
+
 let cachedGsModule: GhostscriptModule | null = null;
+let gsLoadPromise: Promise<GhostscriptModule> | null = null;
 
 export function setCachedGsModule(module: GhostscriptModule): void {
   cachedGsModule = module;
@@ -33,6 +50,21 @@ export function getCachedGsModule(): GhostscriptModule | null {
 }
 
 export async function loadGsModule(): Promise<GhostscriptModule> {
+  if (cachedGsModule) return cachedGsModule;
+  if (!gsLoadPromise) {
+    gsLoadPromise = initializeGsModule().then((module) => {
+      cachedGsModule ??= module;
+      return cachedGsModule;
+    });
+  }
+  try {
+    return await gsLoadPromise;
+  } finally {
+    gsLoadPromise = null;
+  }
+}
+
+async function initializeGsModule(): Promise<GhostscriptModule> {
   const gsBaseUrl = getWasmBaseUrl('ghostscript')!;
   const normalizedUrl = gsBaseUrl.endsWith('/') ? gsBaseUrl : `${gsBaseUrl}/`;
 
@@ -83,14 +115,7 @@ export async function convertToPdfA(
 
   onProgress?.(trText('Loading Ghostscript...'));
 
-  let gs: GhostscriptModule;
-
-  if (cachedGsModule) {
-    gs = cachedGsModule;
-  } else {
-    gs = await loadGsModule();
-    cachedGsModule = gs;
-  }
+  const gs = await loadGsModule();
 
   const pdfaMap: Record<PdfALevel, string> = {
     'PDF/A-1b': '1',
@@ -98,48 +123,51 @@ export async function convertToPdfA(
     'PDF/A-3b': '3',
   };
 
-  const inputPath = '/tmp/input.pdf';
-  const outputPath = '/tmp/output.pdf';
-  const iccPath = '/tmp/pdfa.icc';
-  const pdfaDefPath = '/tmp/pdfa.ps';
+  const prefix = operationPrefix();
+  const inputPath = `${prefix}-input.pdf`;
+  const outputPath = `${prefix}-output.pdf`;
+  const iccPath = `${prefix}.icc`;
+  const pdfaDefPath = `${prefix}.ps`;
 
-  gs.FS.writeFile(inputPath, pdfData);
-  console.log('[Ghostscript] Input file size:', pdfData.length);
-
-  onProgress?.(trText('Converting to {{level}}...', { level }));
-
+  let output: Uint8Array;
   try {
-    const iccFileName = 'sRGB_IEC61966-2-1_no_black_scaling.icc';
-    const iccUrl = `${import.meta.env.BASE_URL}${iccFileName}`;
-    const response = await fetch(iccUrl);
+    gs.FS.writeFile(inputPath, pdfData);
+    console.log('[Ghostscript] Input file size:', pdfData.length);
 
-    if (!response.ok) {
-      throw new Error(
-        trText('Failed to fetch ICC profile from {{iccUrl}}: HTTP {{status}}', {
-          iccUrl,
-          status: response.status,
-        })
+    onProgress?.(trText('Converting to {{level}}...', { level }));
+
+    try {
+      const iccFileName = 'sRGB_IEC61966-2-1_no_black_scaling.icc';
+      const iccUrl = `${import.meta.env.BASE_URL}${iccFileName}`;
+      const response = await fetch(iccUrl);
+
+      if (!response.ok) {
+        throw new Error(
+          trText('Failed to fetch ICC profile from {{iccUrl}}: HTTP {{status}}', {
+            iccUrl,
+            status: response.status,
+          })
+        );
+      }
+
+      const iccData = new Uint8Array(await response.arrayBuffer());
+      console.log(
+        '[Ghostscript] sRGB v2 ICC profile loaded:',
+        iccData.length,
+        'bytes'
       );
-    }
 
-    const iccData = new Uint8Array(await response.arrayBuffer());
-    console.log(
-      '[Ghostscript] sRGB v2 ICC profile loaded:',
-      iccData.length,
-      'bytes'
-    );
+      gs.FS.writeFile(iccPath, iccData);
+      console.log('[Ghostscript] sRGB ICC profile written to FS:', iccPath);
 
-    gs.FS.writeFile(iccPath, iccData);
-    console.log('[Ghostscript] sRGB ICC profile written to FS:', iccPath);
+      const iccHex = Array.from(iccData)
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      console.log('[Ghostscript] ICC profile hex length:', iccHex.length);
 
-    const iccHex = Array.from(iccData)
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-    console.log('[Ghostscript] ICC profile hex length:', iccHex.length);
+      const pdfaSubtype = level === 'PDF/A-1b' ? '/GTS_PDFA1' : '/GTS_PDFA';
 
-    const pdfaSubtype = level === 'PDF/A-1b' ? '/GTS_PDFA1' : '/GTS_PDFA';
-
-    const pdfaPS = `%!
+      const pdfaPS = `%!
 % PDF/A definition file for ${level}
 
 % Define the ICC profile stream object with embedded hex data
@@ -162,125 +190,85 @@ export async function convertToPdfA(
 [{Catalog} << /OutputIntents [ {OutputIntent_PDFA} ] >> /PUT pdfmark
 `;
 
-    gs.FS.writeFile(pdfaDefPath, pdfaPS);
-    console.log(
-      '[Ghostscript] PDFA PostScript created with embedded ICC hex data'
-    );
-  } catch (e) {
-    console.error('[Ghostscript] Failed to setup PDF/A assets:', e);
-    throw new Error(
-      trText('Conversion failed: could not create PDF/A definition'),
-      {
+      gs.FS.writeFile(pdfaDefPath, pdfaPS);
+      console.log(
+        '[Ghostscript] PDFA PostScript created with embedded ICC hex data'
+      );
+    } catch (e) {
+      console.error('[Ghostscript] Failed to setup PDF/A assets:', e);
+      throw new Error(
+        trText('Conversion failed: could not create PDF/A definition'),
+        {
+          cause: e,
+        }
+      );
+    }
+
+    const args = [
+      '-dSAFER',
+      '-dBATCH',
+      '-dNOPAUSE',
+      '-sDEVICE=pdfwrite',
+      `-dPDFA=${pdfaMap[level]}`,
+      '-dPDFACompatibilityPolicy=1',
+      `-dCompatibilityLevel=${level === 'PDF/A-1b' ? '1.4' : '1.7'}`,
+      '-sColorConversionStrategy=UseDeviceIndependentColor',
+      '-sICCProfilesDir=/tmp/',
+      `-sOutputICCProfile=${iccPath}`,
+      `-sDefaultRGBProfile=${iccPath}`,
+      `-sBlendColorProfile=${iccPath}`,
+      '-dCompressPages=true',
+      '-dWriteObjStms=false',
+      '-dWriteXRefStm=false',
+      '-dEmbedAllFonts=true',
+      '-dSubsetFonts=true',
+      '-dAutoRotatePages=/None',
+      `-sOutputFile=${outputPath}`,
+      pdfaDefPath,
+      inputPath,
+    ];
+
+    console.log('[Ghostscript] Running PDF/A conversion...');
+    try {
+      console.log('[Ghostscript] Checking version:');
+      gs.callMain(['--version']);
+    } catch (e) {
+      console.warn('[Ghostscript] Could not check version:', e);
+    }
+
+    let exitCode: number;
+    try {
+      exitCode = gs.callMain(args);
+    } catch (e) {
+      console.error('[Ghostscript] Exception:', e);
+      throw new Error(trText('Ghostscript threw an exception: {{e}}', { e }), {
         cause: e,
-      }
-    );
-  }
-
-  const args = [
-    '-dSAFER',
-    '-dBATCH',
-    '-dNOPAUSE',
-    '-sDEVICE=pdfwrite',
-    `-dPDFA=${pdfaMap[level]}`,
-    '-dPDFACompatibilityPolicy=1',
-    `-dCompatibilityLevel=${level === 'PDF/A-1b' ? '1.4' : '1.7'}`,
-    '-sColorConversionStrategy=UseDeviceIndependentColor',
-    '-sICCProfilesDir=/tmp/',
-    `-sOutputICCProfile=${iccPath}`,
-    `-sDefaultRGBProfile=${iccPath}`,
-    `-sBlendColorProfile=${iccPath}`,
-    '-dCompressPages=true',
-    '-dWriteObjStms=false',
-    '-dWriteXRefStm=false',
-    '-dEmbedAllFonts=true',
-    '-dSubsetFonts=true',
-    '-dAutoRotatePages=/None',
-    `-sOutputFile=${outputPath}`,
-    pdfaDefPath,
-    inputPath,
-  ];
-
-  console.log('[Ghostscript] Running PDF/A conversion...');
-  try {
-    console.log('[Ghostscript] Checking version:');
-    gs.callMain(['--version']);
-  } catch (e) {
-    console.warn('[Ghostscript] Could not check version:', e);
-  }
-
-  let exitCode: number;
-  try {
-    exitCode = gs.callMain(args);
-  } catch (e) {
-    console.error('[Ghostscript] Exception:', e);
-    throw new Error(trText('Ghostscript threw an exception: {{e}}', { e }), {
-      cause: e,
-    });
-  }
-
-  console.log('[Ghostscript] Exit code:', exitCode);
-
-  if (exitCode !== 0) {
-    try {
-      gs.FS.unlink(inputPath);
-    } catch (e) {
-      console.warn('[Ghostscript] Failed to clean up temp file:', e);
+      });
     }
-    try {
-      gs.FS.unlink(outputPath);
-    } catch (e) {
-      console.warn('[Ghostscript] Failed to clean up temp file:', e);
-    }
-    try {
-      gs.FS.unlink(iccPath);
-    } catch (e) {
-      console.warn('[Ghostscript] Failed to clean up temp file:', e);
-    }
-    try {
-      gs.FS.unlink(pdfaDefPath);
-    } catch (e) {
-      console.warn('[Ghostscript] Failed to clean up temp file:', e);
-    }
-    throw new Error(
-      trText('Ghostscript conversion failed with exit code {{exitCode}}', {
-        exitCode,
-      })
-    );
-  }
 
-  // Read output
-  let output: Uint8Array;
-  try {
-    const stat = gs.FS.stat(outputPath);
-    console.log('[Ghostscript] Output file size:', stat.size);
-    output = gs.FS.readFile(outputPath);
-  } catch (e) {
-    console.error('[Ghostscript] Failed to read output:', e);
-    throw new Error(trText('Ghostscript did not produce output file'), {
-      cause: e,
-    });
-  }
+    console.log('[Ghostscript] Exit code:', exitCode);
 
-  // Cleanup
-  try {
-    gs.FS.unlink(inputPath);
-  } catch (e) {
-    console.warn('[Ghostscript] Failed to clean up temp file:', e);
-  }
-  try {
-    gs.FS.unlink(outputPath);
-  } catch (e) {
-    console.warn('[Ghostscript] Failed to clean up temp file:', e);
-  }
-  try {
-    gs.FS.unlink(iccPath);
-  } catch (e) {
-    console.warn('[Ghostscript] Failed to clean up temp file:', e);
-  }
-  try {
-    gs.FS.unlink(pdfaDefPath);
-  } catch (e) {
-    console.warn('[Ghostscript] Failed to clean up temp file:', e);
+    if (exitCode !== 0) {
+      throw new Error(
+        trText('Ghostscript conversion failed with exit code {{exitCode}}', {
+          exitCode,
+        })
+      );
+    }
+
+    // Read output
+    try {
+      const stat = gs.FS.stat(outputPath);
+      console.log('[Ghostscript] Output file size:', stat.size);
+      output = new Uint8Array(gs.FS.readFile(outputPath));
+    } catch (e) {
+      console.error('[Ghostscript] Failed to read output:', e);
+      throw new Error(trText('Ghostscript did not produce output file'), {
+        cause: e,
+      });
+    }
+  } finally {
+    cleanupGhostscriptFiles(gs, [inputPath, outputPath, iccPath, pdfaDefPath]);
   }
 
   if (level !== 'PDF/A-1b') {
@@ -425,87 +413,59 @@ export async function convertFontsToOutlines(
 
   onProgress?.(trText('Loading Ghostscript...'));
 
-  let gs: GhostscriptModule;
+  const gs = await loadGsModule();
 
-  if (cachedGsModule) {
-    gs = cachedGsModule;
-  } else {
-    gs = await loadGsModule();
-    cachedGsModule = gs;
-  }
+  const prefix = operationPrefix();
+  const inputPath = `${prefix}-input.pdf`;
+  const outputPath = `${prefix}-output.pdf`;
 
-  const inputPath = '/tmp/input.pdf';
-  const outputPath = '/tmp/output.pdf';
-
-  gs.FS.writeFile(inputPath, pdfData);
-
-  onProgress?.(trText('Converting fonts to outlines...'));
-
-  const args = [
-    '-dSAFER',
-    '-dBATCH',
-    '-dNOPAUSE',
-    '-sDEVICE=pdfwrite',
-    '-dNoOutputFonts',
-    '-dCompressPages=true',
-    '-dAutoRotatePages=/None',
-    `-sOutputFile=${outputPath}`,
-    inputPath,
-  ];
-
-  let exitCode: number;
   try {
-    exitCode = gs.callMain(args);
-  } catch (e) {
-    try {
-      gs.FS.unlink(inputPath);
-    } catch (e2) {
-      console.warn('[Ghostscript] Failed to clean up temp file:', e2);
-    }
-    throw new Error(trText('Ghostscript threw an exception: {{e}}', { e }), {
-      cause: e,
-    });
-  }
+    gs.FS.writeFile(inputPath, pdfData);
 
-  if (exitCode !== 0) {
+    onProgress?.(trText('Converting fonts to outlines...'));
+
+    const args = [
+      '-dSAFER',
+      '-dBATCH',
+      '-dNOPAUSE',
+      '-sDEVICE=pdfwrite',
+      '-dNoOutputFonts',
+      '-dCompressPages=true',
+      '-dAutoRotatePages=/None',
+      `-sOutputFile=${outputPath}`,
+      inputPath,
+    ];
+
+    let exitCode: number;
     try {
-      gs.FS.unlink(inputPath);
+      exitCode = gs.callMain(args);
     } catch (e) {
-      console.warn('[Ghostscript] Failed to clean up temp file:', e);
+      throw new Error(trText('Ghostscript threw an exception: {{e}}', { e }), {
+        cause: e,
+      });
     }
+
+    if (exitCode !== 0) {
+      throw new Error(
+        trText('Ghostscript conversion failed with exit code {{exitCode}}', {
+          exitCode,
+        })
+      );
+    }
+
+    let output: Uint8Array;
     try {
-      gs.FS.unlink(outputPath);
+      output = new Uint8Array(gs.FS.readFile(outputPath));
     } catch (e) {
-      console.warn('[Ghostscript] Failed to clean up temp file:', e);
+      throw new Error(trText('Ghostscript did not produce output file'), {
+        cause: e,
+      });
     }
-    throw new Error(
-      trText('Ghostscript conversion failed with exit code {{exitCode}}', {
-        exitCode,
-      })
-    );
-  }
 
-  let output: Uint8Array;
-  try {
-    output = gs.FS.readFile(outputPath);
-  } catch (e) {
-    throw new Error(trText('Ghostscript did not produce output file'), {
-      cause: e,
-    });
+    return output;
+  } finally {
+    cleanupGhostscriptFiles(gs, [inputPath, outputPath]);
   }
-
-  try {
-    gs.FS.unlink(inputPath);
-  } catch (e) {
-    console.warn('[Ghostscript] Failed to clean up temp file:', e);
-  }
-  try {
-    gs.FS.unlink(outputPath);
-  } catch (e) {
-    console.warn('[Ghostscript] Failed to clean up temp file:', e);
-  }
-
-  return output;
 }
 
 export async function convertFileToOutlines(
@@ -555,11 +515,12 @@ export function pdfUsesCmyk(pdfData: Uint8Array): boolean {
 export async function convertPdfToRgb(
   pdfData: Uint8Array
 ): Promise<Uint8Array> {
-  const gs = cachedGsModule ?? (cachedGsModule = await loadGsModule());
-  const inputPath = '/tmp/rgb-input.pdf';
-  const outputPath = '/tmp/rgb-output.pdf';
-  gs.FS.writeFile(inputPath, pdfData);
+  const gs = await loadGsModule();
+  const prefix = operationPrefix();
+  const inputPath = `${prefix}-input.pdf`;
+  const outputPath = `${prefix}-output.pdf`;
   try {
+    gs.FS.writeFile(inputPath, pdfData);
     const exitCode = gs.callMain([
       ...RGB_ARGS,
       `-sOutputFile=${outputPath}`,
@@ -573,15 +534,9 @@ export async function convertPdfToRgb(
         )
       );
     }
-    return gs.FS.readFile(outputPath);
+    return new Uint8Array(gs.FS.readFile(outputPath));
   } finally {
-    for (const path of [inputPath, outputPath]) {
-      try {
-        gs.FS.unlink(path);
-      } catch {
-        continue;
-      }
-    }
+    cleanupGhostscriptFiles(gs, [inputPath, outputPath]);
   }
 }
 

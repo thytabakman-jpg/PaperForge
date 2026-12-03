@@ -10,12 +10,13 @@ vi.mock('../js/config/wasm-cdn-config.js', () => ({
   getWasmBaseUrl: () => 'https://cdn.example/gs/assets/',
 }));
 
-const { normalizeCmykForDocx, pdfUsesCmyk, setCachedGsModule } =
+const { normalizeCmykForDocx, pdfUsesCmyk, setCachedGsModule,
+  convertToPdfA, convertFontsToOutlines, convertPdfToRgb } =
   await import('../js/utils/ghostscript-loader');
 
 const RGB_OUTPUT = new TextEncoder().encode('%PDF-1.4 rgb output');
 
-function fakeGhostscript(exitCode = 0) {
+function fakeGhostscript(exitCode = 0, failWrite = false, failRead = false) {
   const files = new Map<string, Uint8Array>();
   const calls: string[][] = [];
   const module = {
@@ -25,8 +26,10 @@ function fakeGhostscript(exitCode = 0) {
           path,
           typeof data === 'string' ? new TextEncoder().encode(data) : data
         );
+        if (failWrite) throw new Error('partial write');
       },
       readFile(path: string) {
+        if (failRead) throw new Error('read failure');
         const data = files.get(path);
         if (!data) throw new Error(`no file ${path}`);
         return data;
@@ -42,7 +45,8 @@ function fakeGhostscript(exitCode = 0) {
       calls.push(args);
       const output = args.find((arg) => arg.startsWith('-sOutputFile='));
       if (exitCode === 0 && output) {
-        files.set(output.slice('-sOutputFile='.length), RGB_OUTPUT);
+        const input = files.get(args[args.length - 1]);
+        files.set(output.slice('-sOutputFile='.length), input?.length === 1 ? input : RGB_OUTPUT);
       }
       return exitCode;
     },
@@ -163,5 +167,51 @@ describe('normalizeCmykForDocx', () => {
 
     expect(await normalizeCmykForDocx(input)).toBe(input);
     expect(gs.calls).toHaveLength(0);
+  });
+});
+
+
+describe('Ghostscript operation isolation', () => {
+  it('keeps an in-flight PDF/A conversion isolated from outline conversion', async () => {
+    const gs = fakeGhostscript();
+    let release!: (response: Response) => void;
+    const fetchIcc = new Promise<Response>((resolve) => { release = resolve; });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(fetchIcc);
+    try {
+      const first = convertToPdfA(Uint8Array.of(11), 'PDF/A-1b');
+      await Promise.resolve();
+      const outline = await convertFontsToOutlines(Uint8Array.of(22));
+      expect(outline).toEqual(Uint8Array.of(22));
+      release(new Response(Uint8Array.of(1, 2, 3)));
+      expect(await first).toEqual(Uint8Array.of(11));
+      expect(gs.files.size).toBe(0);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('cleans partially written inputs on failure', async () => {
+    const gs = fakeGhostscript(0, true);
+    await expect(convertPdfToRgb(Uint8Array.of(1))).rejects.toThrow('partial write');
+    await expect(convertFontsToOutlines(Uint8Array.of(2))).rejects.toThrow('partial write');
+    expect(gs.files.size).toBe(0);
+  });
+
+  it('cleans files even if output reading fails', async () => {
+    const gs = fakeGhostscript(0, false, true);
+    await expect(convertFontsToOutlines(Uint8Array.of(1))).rejects.toThrow();
+    await expect(convertPdfToRgb(Uint8Array.of(2))).rejects.toThrow();
+    expect(gs.files.size).toBe(0);
+  });
+
+  it('cleans PDF/A input after ICC loading fails', async () => {
+    const gs = fakeGhostscript();
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('offline'));
+    try {
+      await expect(convertToPdfA(Uint8Array.of(1), 'PDF/A-1b')).rejects.toThrow();
+      expect(gs.files.size).toBe(0);
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });
