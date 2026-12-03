@@ -1,10 +1,10 @@
 /**
- * Paperwing's name where BentoPDF's own pages and code show theirs to the
+ * PaperForge's name where BentoPDF's own pages and code show theirs to the
  * user, done at build time (vite-plugin-reskin.ts for pages and code,
  * desktop/scripts/build-web.mjs for the interface strings), so BentoPDF's
  * files stay as they are and new releases merge in cleanly.
  *
- * BentoPDF is credited where Paperwing credits it (README, NOTICE.md, the
+ * BentoPDF is credited where PaperForge credits it (README, NOTICE.md, the
  * About box) and its copyright notices are kept: a line with "©" or "All
  * rights reserved" is left alone. Web addresses and storage keys (always
  * lowercase) aren't touched, nor are longer names that merely start with
@@ -14,11 +14,11 @@
 const NAME = /\bBentoPDF\b/g;
 const COPYRIGHT = /©|all rights reserved/i;
 
-/** Files BentoPDF's tools save under its name (whole names, so the
+/** Preserve inherited Paperwing export names for existing automation (whole names, so the
  * shortcuts' storage key, 'bentopdf_shortcuts', stays) */
 const FILE_NAMES = [
-  ['bentopdf-compare-export.pdf', 'paperforge-compare-export.pdf'],
-  ['bentopdf_shortcuts.json', 'paperforge_shortcuts.json'],
+  ['bentopdf-compare-export.pdf', 'paperwing-compare-export.pdf'],
+  ['bentopdf_shortcuts.json', 'paperwing_shortcuts.json'],
 ];
 
 /**

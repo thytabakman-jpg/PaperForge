@@ -90,8 +90,8 @@ export const RULES = [
   [r(W('in your browser memory')), 'in memory'],
   [r(W('(?:in|inside) your (?:web )?browser(?: tab)?')), 'on your computer'],
   [r(W('your (?:web )?browser')), 'your computer'],
-  [r(W('in the browser')), 'in Paperwing'],
-  [r(W('the browser ran out of memory')), 'Paperwing ran out of memory'],
+  [r(W('in the browser')), 'in PaperForge'],
+  [r(W('the browser ran out of memory')), 'PaperForge ran out of memory'],
   [r(W('browser-based processing')), 'local processing'],
   [r(W('your device')), 'your computer'],
 ];

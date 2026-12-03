@@ -1,8 +1,14 @@
 # PaperForge
 
-PaperForge is an open-source desktop PDF editor based on [Paperwing](https://github.com/rohanvijaykumar/paperwing) by Rohan Vijaykumar and [BentoPDF](https://github.com/alam00000/bentopdf) by Alam and contributors. Its development goal is to preserve the inherited local PDF editing, conversion, scanning, signing and document-management capabilities while improving the architecture and adding optional, permission-controlled AI integration through the Model Context Protocol (MCP).
+PaperForge is an open-source desktop PDF editor based on [Paperwing](https://github.com/rohanvijaykumar/paperwing) by Rohan Vijaykumar and [BentoPDF](https://github.com/alam00000/bentopdf) by Alam and contributors. Paperwing is the existing functional application, not a prototype to replace. PaperForge improves that application through repair, architectural reorganization, consolidation, targeted enhancements, and optional native, permission-controlled AI integration through the Model Context Protocol (MCP). All inherited PDF editing, conversion, scanning, signing and document-management capabilities are protected.
 
 **Development status:** PaperForge 1.0 is not released. No PaperForge installer or functioning MCP integration has been verified. The inherited source baseline is [`a4c97e5`](https://github.com/thytabakman-jpg/PaperForge/commit/a4c97e59b5dd9361a2474fc84c7a2cc1529a4fe0). The original source history, author credits, [AGPL-3.0 licence](LICENSE), and [third-party notices](NOTICE.md) are retained.
+
+## Governing improvement objective
+
+Understand the existing file and subsystem responsibilities before changing them. Repair demonstrable defects, reorganize and consolidate without losing information or behaviour, enhance existing capabilities where the benefit is identifiable, and integrate MCP with the existing application and PDF engines rather than building a parallel system.
+
+The pinned Paperwing source is the functional reference. Retain its features, safety boundaries, cross-platform behaviour, native helpers, licensing and authorship. Use the actual [Take-5](https://github.com/thytabakman-jpg/Take-5) Goal, Architecture, Repair and Consolidate/Compile procedures where available; mark incomplete execution or validation as open rather than substituting a claim of certification. Keep changes narrowly scoped and reversible, preserve existing regression tests, and verify changed behaviour against the inherited baseline before qualification. Build, testing and release serve this objective; they do not replace it.
 
 ## Paperwing and PaperForge
 

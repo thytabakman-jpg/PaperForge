@@ -1,10 +1,17 @@
 # Changelog
 
-All notable changes to Paperwing are documented here. Paperwing follows
+PaperForge changes are recorded under Unreleased until a qualified release. The original Paperwing history is retained below. Paperwing follows
 [Semantic Versioning](https://semver.org). Changes to the underlying PDF engine are listed in
 [BentoPDF's releases](https://github.com/alam00000/bentopdf/releases).
 
 ## [Unreleased]
+
+- PaperForge inherits the existing functional Paperwing 1.3.1 application. Its governing objective is repair, architectural reorganization, consolidation, targeted enhancement and native MCP integration with no functional regression.
+- Separate application, installer, update and thumbnail registration identities from upstream; preserve original dependencies and native PDF capabilities.
+- Include the existing LibreOffice assets in desktop packages; retain the inherited download fallback pending runtime verification.
+- Preserve inherited release notes in the in-app What's New view and correct the update benchmark's synthetic older-version fixture for PaperForge 1.0.0.
+- Preserve existing exported filenames and internal integration identifiers; update remaining desktop-facing wording and matching tests.
+- Development only: full regression verification, native Take-5 execution, MCP and public release remain open.
 
 ## [1.3.1] — 2026-11-08
 

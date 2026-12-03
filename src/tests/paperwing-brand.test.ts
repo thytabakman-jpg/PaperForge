@@ -31,7 +31,7 @@ describe("PaperForge's name in BentoPDF's pages and code", () => {
     const code =
       "download(blob, 'bentopdf-compare-export.pdf'); save('bentopdf_shortcuts.json'); const STORAGE_KEY = 'bentopdf_shortcuts';";
     expect(rebrandCode(code)).toBe(
-      "download(blob, 'paperforge-compare-export.pdf'); save('paperforge_shortcuts.json'); const STORAGE_KEY = 'bentopdf_shortcuts';"
+      "download(blob, 'paperwing-compare-export.pdf'); save('paperwing_shortcuts.json'); const STORAGE_KEY = 'bentopdf_shortcuts';"
     );
   });
 

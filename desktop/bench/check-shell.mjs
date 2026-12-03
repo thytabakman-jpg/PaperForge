@@ -3,7 +3,7 @@
  *  - full screen: one page at a time on black (portrait, landscape and
  *    rotated pages), turned by keys, the wheel and a click; Esc leaves at
  *    the zoom it had, on the page it got to; read mode stays its own mode
- *  - What's new: offered once after an update (also from 1.2.3, which
+ *  - What's new: offered once after an update (also from an older build, which
  *    didn't note its version), never on a first launch or going back
  *  - shortcuts follow the keyboard layout (#29): the key marked H is H on
  *    Colemak, a Russian layout uses the US places, and characters typed
@@ -220,7 +220,7 @@ const relaunch = async (prefs) => {
 };
 check(
   /was updated to/.test(await relaunch({ restoreSession: false })),
-  "updated from 1.2.3 (which didn't note its version): What's new is offered"
+  "updated from a prior build without a version record: What's new is offered"
 );
 check(
   !/was updated/.test(
@@ -230,7 +230,7 @@ check(
 );
 check(
   /was updated to/.test(
-    await relaunch({ restoreSession: false, seenVersion: '1.2.3' })
+    await relaunch({ restoreSession: false, seenVersion: '0.9.0' })
   ),
   "updated from a version that noted itself: What's new is offered"
 );

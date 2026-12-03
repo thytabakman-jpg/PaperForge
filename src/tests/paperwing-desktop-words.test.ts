@@ -82,11 +82,11 @@ describe("The desktop app's words in BentoPDF's tool pages", () => {
       'Your private key never leaves your computer.'
     );
     expect(desktopWords('Fill in forms directly in the browser.')).toBe(
-      'Fill in forms directly in Paperwing.'
+      'Fill in forms directly in PaperForge.'
     );
     expect(
       desktopWords('The browser ran out of memory while converting.')
-    ).toBe('Paperwing ran out of memory while converting.');
+    ).toBe('PaperForge ran out of memory while converting.');
     // Pages wrap lines mid-phrase
     expect(desktopWords('combined in your\n      browser by cpdf')).toBe(
       'combined on your computer by cpdf'

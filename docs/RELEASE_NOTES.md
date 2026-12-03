@@ -8,11 +8,7 @@ Development baseline derived from Paperwing 1.3.1. This is not a qualified publi
 - Include the inherited LibreOffice engine in the desktop package for offline Office conversion.
 - Preserve upstream source, authorship and native helpers. Native MCP and architectural improvements remain pending.
 
-<!-- end of the notes shown in the app -->
-
-## Inherited release notes (Paperwing)
-
-## Paperwing 1.3.1
+### Inherited release notes: Paperwing 1.3.1
 
 Polish for 1.3: the scan dialog, dropdowns and the signing bar work and look the way the rest of
 the app does. If you're coming from 1.2, everything new in 1.3 is listed below too.
@@ -95,6 +91,8 @@ the app does. If you're coming from 1.2, everything new in 1.3 is listed below t
   land where the box was drawn.
 
 <!-- end of the notes shown in the app -->
+
+Upstream installation instructions for Paperwing, retained for historical reference only:
 
 On Windows, Paperwing 1.1 and later update themselves: open Paperwing and choose **Help ▸ Check
 for updates** if it hasn't offered 1.3.1 yet. On macOS and the portable build, download it below
