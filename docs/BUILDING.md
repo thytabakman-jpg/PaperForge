@@ -1,4 +1,4 @@
-# Building, testing and releasing Paperwing
+# Building, testing and releasing PaperForge
 
 ## Repository layout
 
@@ -161,8 +161,8 @@ cd desktop && npm run build:web && npm run docs:screenshots:desktop   # or only 
 
 | Command (in `desktop/`) | Output in `desktop/release/`                                           |
 | ----------------------- | ---------------------------------------------------------------------- |
-| `npm run dist:win`      | `Paperwing-Setup-<v>-x64.exe` and `Paperwing-Portable-<v>-win-x64.zip` |
-| `npm run dist:mac`      | `Paperwing-<v>-mac-arm64.dmg` and `…-mac-x64.dmg` (must run on macOS)  |
+| `npm run dist:win`      | `PaperForge-Setup-<v>-x64.exe` and `PaperForge-Portable-<v>-win-x64.zip` |
+| `npm run dist:mac`      | `PaperForge-<v>-mac-arm64.dmg` and `…-mac-x64.dmg` (must run on macOS)  |
 | `npm run pack`          | Unpacked app folder only, for quick checks                             |
 
 Packaging is configured in `desktop/electron-builder.yml`. The app icons are generated from
@@ -173,13 +173,12 @@ changing the SVG.
 
 ### Keeping the download small
 
-- **LibreOffice is downloaded on demand.** `soffice.wasm.gz` and `soffice.data.gz` (~77 MB) are
-  left out of the package. `npm run build:web` writes `desktop/engines.json` with their sizes,
-  SHA-256 hashes and a release tag derived from their content (`engine-libreoffice-<hash>`). When a
-  tool first asks for them, `main.cjs` downloads them from that release on GitHub, verifies the hash
-  and caches them in the user data folder. The release workflow uploads them automatically.
-  To test against a local copy, serve `public/libreoffice-wasm/` and start the app with
-  `PAPERWING_ENGINE_BASE=http://localhost:<port>`.
+- **LibreOffice is bundled.** The desktop package includes `soffice.wasm.gz` and
+  `soffice.data.gz` under `resources/web/libreoffice-wasm/`, so Office conversion
+  does not require a first-use download. The release workflow verifies both files
+  in the Windows package. The existing on-demand engine release and manifest
+  are retained for compatibility with the inherited fallback; do not delete
+  previously published engine releases.
 - **The other engines are bundled.** PyMuPDF, Ghostscript and coherentpdf (from the
   `@bentopdf/pymupdf-wasm`, `@bentopdf/gs-wasm` and `coherentpdf` packages) are copied into
   `dist/engines/` by `build-web.mjs`, so the tools that use them work offline. So is OCR: the
@@ -219,8 +218,7 @@ In GitHub Actions, add these as repository secrets and expose them as environmen
 4. The **Release desktop apps** workflow builds Windows and macOS on GitHub's runners (about
    15–25 minutes) and creates a **draft release** with all installers and a `SHA256SUMS.txt`.
    It also publishes the LibreOffice engine files to an `engine-libreoffice-<hash>` pre-release
-   if that engine version hasn't been published yet. Leave that pre-release in place: installed
-   apps download from it.
+   if that engine version hasn't been published yet, preserving the compatibility fallback.
 5. Open the draft on GitHub, check the notes and assets, and click **Publish release**.
 
 The in-app update check compares against the latest _published_ release of the repository set in
