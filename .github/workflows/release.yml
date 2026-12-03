@@ -53,6 +53,9 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      - name: Verify desktop packaging contract
+        run: node --test desktop/tests/packaging.test.mjs
+
       - name: Build web app
         working-directory: desktop
         run: npm run build:web
@@ -95,6 +98,29 @@ jobs:
           PAPERWING_REQUIRE_SCANNER: '1'
         run: npx electron-builder ${{ matrix.target }} --publish never
 
+      - name: Verify Windows package contents
+        if: matrix.name == 'Windows'
+        shell: pwsh
+        run: |
+          $required = @(
+            'desktop/release/win-unpacked/PaperForge.exe',
+            'desktop/release/win-unpacked/resources/web/app.html',
+            'desktop/release/win-unpacked/resources/web/libreoffice-wasm/soffice.wasm.gz',
+            'desktop/release/win-unpacked/resources/web/libreoffice-wasm/soffice.data.gz',
+            'desktop/release/win-unpacked/resources/thumbnails/PaperwingThumbnails.dll',
+            'desktop/release/win-unpacked/resources/scanner/paperwing-scan.exe',
+            'desktop/release/win-unpacked/resources/scanner/paperwing-twain32.exe',
+            'desktop/release/win-unpacked/resources/certs/paperwing-certs.exe'
+          )
+          foreach ($file in $required) {
+            if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing packaged file: $file" }
+            if ((Get-Item -LiteralPath $file).Length -eq 0) { throw "Empty packaged file: $file" }
+          }
+          $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
+          $installer = "desktop/release/PaperForge-Setup-$version-x64.exe"
+          if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw "Missing installer: $installer" }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $installer
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -107,9 +133,8 @@ jobs:
             desktop/release/latest*.yml
             desktop/release/*.blockmap
 
-  # LibreOffice (~77 MB) isn't in the installers; the app downloads it the
-  # first time an Office -> PDF tool is used. Publish it once per engine
-  # version as a pre-release (so it never shows up as the "latest" release).
+  # LibreOffice is bundled in PaperForge. Retain the existing on-demand
+  # engine release route for compatibility with the inherited fallback.
   engine:
     name: Publish on-demand engine files
     runs-on: ubuntu-latest
