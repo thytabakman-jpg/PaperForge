@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   parsePageRange,
   parseDeletePages,
@@ -9,8 +9,9 @@ import {
   rotatePdfPages,
   rotatePdfDocument,
   reversePdfDocument,
+  addImageWatermark,
 } from '../js/utils/pdf-operations';
-import { PDFDocument, degrees } from 'pdf-lib';
+import { PDFDocument, PDFPage, degrees } from 'pdf-lib';
 import { parsePrintPageRange, parseRangeGroups } from '../js/utils/page-ranges';
 
 async function createTestPdf(pageCount: number): Promise<Uint8Array> {
@@ -311,5 +312,41 @@ describe('shared PDF operation contracts', () => {
     expect(parseRangeGroups('4,1-2,4', 5)).toEqual({ groups: [[3], [0, 1], [3]], indices: [3, 0, 1, 3] });
     expect(parsePrintPageRange('4-2,1,1', 5)).toEqual([4, 3, 2, 1, 1]);
     expect(() => parsePrintPageRange('0', 5)).toThrow(RangeError);
+  });
+});
+
+describe('watermark placement and split selection contracts', () => {
+  it('skips fractional split pages and range endpoints without changing valid groups', () => {
+    expect(parseRangeGroups('1.5,2,1-3.5,2.5-4,4-5,2', 5)).toEqual({
+      groups: [[1], [3, 4], [1]],
+      indices: [1, 3, 4, 1],
+    });
+    expect(parseRangeGroups('2.0,3-4', 5).indices).toEqual([1, 2, 3]);
+  });
+
+  it('retains image watermark scale, rotation, opacity and page selection', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 300]);
+    doc.addPage([200, 300]);
+    const bytes = await doc.save();
+    const imageBytes = Uint8Array.from(
+      atob('iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAE0lEQVR4nGP8z8DAwMDAxIBMAQAUQAEF3SN5DgAAAABJRU5ErkJggg=='),
+      (char) => char.charCodeAt(0)
+    );
+    const spy = vi.spyOn(PDFPage.prototype, 'drawImage');
+    try {
+      const result = await addImageWatermark(bytes, {
+        imageBytes, imageType: 'png', opacity: 0.5, angle: 90,
+        scale: 2, pageIndices: [1], x: 0.5, y: 0.5,
+      });
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy.mock.calls[0][1]).toMatchObject({
+        x: 103, y: 148, width: 4, height: 6, opacity: 0.5,
+        rotate: degrees(90),
+      });
+      expect((await PDFDocument.load(result)).getPageCount()).toBe(2);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

@@ -1,4 +1,5 @@
 import { PDFDocument, degrees, rgb, StandardFonts, PageSizes } from 'pdf-lib';
+import type { PDFImage } from 'pdf-lib';
 import { loadPdfDocument } from './load-pdf-document.js';
 
 import { trText } from '../i18n/i18n.js';
@@ -200,6 +201,52 @@ export function computeTileCenters(
   return centers;
 }
 
+/** Shared placement for text and image watermarks; rendering stays with each caller. */
+function drawWatermarkImage(
+  pdfDoc: PDFDocument,
+  image: PDFImage,
+  imgWidth: number,
+  imgHeight: number,
+  options: TextWatermarkOptions | ImageWatermarkOptions
+): void {
+  const pages = pdfDoc.getPages();
+  const posX = options.x ?? 0.5;
+  const posY = options.y ?? 0.5;
+
+  const rad = (options.angle * Math.PI) / 180;
+  const halfW = imgWidth / 2;
+  const halfH = imgHeight / 2;
+
+  const targetIndices = options.pageIndices ?? pages.map((_, i) => i);
+  for (const idx of targetIndices) {
+    const page = pages[idx];
+    if (!page) continue;
+    const { width, height } = page.getSize();
+    const centers = options.tile
+      ? computeTileCenters({
+          pageWidth: width,
+          pageHeight: height,
+          itemWidth: imgWidth,
+          itemHeight: imgHeight,
+          angle: options.angle,
+          gapX: options.tileGapX ?? DEFAULT_TILE_GAP_X,
+          gapY: options.tileGapY ?? DEFAULT_TILE_GAP_Y,
+        })
+      : [{ x: posX * width, y: posY * height }];
+
+    for (const { x: cx, y: cy } of centers) {
+      page.drawImage(image, {
+        x: cx - Math.cos(rad) * halfW + Math.sin(rad) * halfH,
+        y: cy - Math.sin(rad) * halfW - Math.cos(rad) * halfH,
+        width: imgWidth,
+        height: imgHeight,
+        opacity: options.opacity,
+        rotate: degrees(options.angle),
+      });
+    }
+  }
+}
+
 export interface TextWatermarkOptions {
   text: string;
   fontSize: number;
@@ -251,44 +298,13 @@ export async function addTextWatermark(
   const imageBytes = new Uint8Array(await blob.arrayBuffer());
 
   const image = await pdfDoc.embedPng(imageBytes);
-  const pages = pdfDoc.getPages();
-  const posX = options.x ?? 0.5;
-  const posY = options.y ?? 0.5;
-  const imgWidth = image.width / dpr;
-  const imgHeight = image.height / dpr;
-
-  const rad = (options.angle * Math.PI) / 180;
-  const halfW = imgWidth / 2;
-  const halfH = imgHeight / 2;
-
-  const targetIndices = options.pageIndices ?? pages.map((_, i) => i);
-  for (const idx of targetIndices) {
-    const page = pages[idx];
-    if (!page) continue;
-    const { width, height } = page.getSize();
-    const centers = options.tile
-      ? computeTileCenters({
-          pageWidth: width,
-          pageHeight: height,
-          itemWidth: imgWidth,
-          itemHeight: imgHeight,
-          angle: options.angle,
-          gapX: options.tileGapX ?? DEFAULT_TILE_GAP_X,
-          gapY: options.tileGapY ?? DEFAULT_TILE_GAP_Y,
-        })
-      : [{ x: posX * width, y: posY * height }];
-
-    for (const { x: cx, y: cy } of centers) {
-      page.drawImage(image, {
-        x: cx - Math.cos(rad) * halfW + Math.sin(rad) * halfH,
-        y: cy - Math.sin(rad) * halfW - Math.cos(rad) * halfH,
-        width: imgWidth,
-        height: imgHeight,
-        opacity: options.opacity,
-        rotate: degrees(options.angle),
-      });
-    }
-  }
+  drawWatermarkImage(
+    pdfDoc,
+    image,
+    image.width / dpr,
+    image.height / dpr,
+    options
+  );
 
   return new Uint8Array(await pdfDoc.save());
 }
@@ -316,44 +332,13 @@ export async function addImageWatermark(
     options.imageType === 'png'
       ? await pdfDoc.embedPng(options.imageBytes)
       : await pdfDoc.embedJpg(options.imageBytes);
-  const pages = pdfDoc.getPages();
-  const posX = options.x ?? 0.5;
-  const posY = options.y ?? 0.5;
-
-  const imgWidth = image.width * options.scale;
-  const imgHeight = image.height * options.scale;
-  const rad = (options.angle * Math.PI) / 180;
-  const halfW = imgWidth / 2;
-  const halfH = imgHeight / 2;
-
-  const targetIndices = options.pageIndices ?? pages.map((_, i) => i);
-  for (const idx of targetIndices) {
-    const page = pages[idx];
-    if (!page) continue;
-    const { width, height } = page.getSize();
-    const centers = options.tile
-      ? computeTileCenters({
-          pageWidth: width,
-          pageHeight: height,
-          itemWidth: imgWidth,
-          itemHeight: imgHeight,
-          angle: options.angle,
-          gapX: options.tileGapX ?? DEFAULT_TILE_GAP_X,
-          gapY: options.tileGapY ?? DEFAULT_TILE_GAP_Y,
-        })
-      : [{ x: posX * width, y: posY * height }];
-
-    for (const { x: cx, y: cy } of centers) {
-      page.drawImage(image, {
-        x: cx - Math.cos(rad) * halfW + Math.sin(rad) * halfH,
-        y: cy - Math.sin(rad) * halfW - Math.cos(rad) * halfH,
-        width: imgWidth,
-        height: imgHeight,
-        opacity: options.opacity,
-        rotate: degrees(options.angle),
-      });
-    }
-  }
+  drawWatermarkImage(
+    pdfDoc,
+    image,
+    image.width * options.scale,
+    image.height * options.scale,
+    options
+  );
 
   return new Uint8Array(await pdfDoc.save());
 }

@@ -6,10 +6,17 @@ PaperForge is an open-source desktop PDF editor based on [Paperwing](https://git
 
 ## What PaperForge improves
 
+- **Simpler e-book conversion maintenance:** EPUB, MOBI, FB2 and comic archive workflow inputs share one conversion and file-management lifecycle, preserving their format-specific behaviour.
+
+- **Better-organized workflows:** related page organization and download nodes share coherent source modules, retaining their existing controls, output choices and workflow identities.
+
+- **Simpler Office conversion maintenance:** nine document-conversion workflow types now share one file-input and conversion lifecycle while retaining their existing format choices and workflow identities.
+
 - **Safer exports:** concurrent scans and batch exports with the same filename now receive distinct names without overwriting an existing document.
 - **More reliable saving:** ordinary saves remain ordered and atomic; failed saves do not block later attempts.
 - **Reliable external-change monitoring:** closed documents no longer leave pending notifications, and filesystem events without filenames still check authorized open documents.
 - **More reliable recent history:** atomic replacement of history, cancelled stale taskbar refreshes and graceful handling of unavailable Windows taskbar services.
+- **More reliable page splitting:** fractional page numbers and fractional range endpoints are ignored rather than sent to the PDF engine as invalid page indices. Text and image watermarks now share placement logic, retaining their existing controls and appearance.
 - **Consistent PDF operations:** shared rotation and page-reversal implementations serve individual tools and workflow nodes; page-selection policies are centralized while retaining their existing tool-specific behaviour.
 - **Reliable document recovery:** recovery saves and discards are serialized, metadata is written atomically, and expiry preserves recent recovery pairs. Existing recovery copies remain compatible.
 - **Stronger foundation:** shared local file persistence is separated from the desktop controller, making future PDF features easier to test and integrate without weakening the existing file permissions.

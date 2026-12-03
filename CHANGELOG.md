@@ -6,6 +6,14 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Consolidate four e-book and comic archive workflow nodes into one shared conversion module. Preserve format selection, filenames, conversion parameters and workflow identities; add regression coverage. Keep XPS repair and XML text conversion separate.
+
+- Consolidate ten page organization and download workflow-node files into two responsibility-based modules, preserving every original class body and existing registry behaviour. Add workflow import regression coverage.
+
+- Consolidate nine Office conversion workflow-node files into a single responsibility-based module. Preserve format-specific filters, filename policies and workflow identities; share the common LibreOffice conversion lifecycle and add import and input-state regression tests.
+
+- Share text and image watermark placement while preserving rendering, scale, rotation, opacity and page selection. Reject fractional split-page numbers and endpoints while retaining valid group ordering. Add focused regression coverage.
+
 - Centralize uniform, per-page and custom-angle PDF rotation; reuse one page-reversal operation across individual and workflow tools. Centralize page-range policies without changing their indexing, ordering or validation. Add regression coverage for the shared operations.
 
 - Separate external file monitoring and recent-document state from the Electron controller. Cancel stale notifications and taskbar updates, handle unnamed filesystem events, and protect recent history from partial writes. Add eleven focused regression tests.

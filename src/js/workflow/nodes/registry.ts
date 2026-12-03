@@ -3,16 +3,22 @@ import type { NodeCategory } from '../types';
 import { translateNodeLabel, translateNodeDescription } from '../i18n';
 import { PDFInputNode } from './pdf-input-node';
 import { ImageInputNode } from './image-input-node';
-import { DownloadNode } from './download-node';
+import {
+  DownloadNode,
+  DownloadPDFNode,
+  DownloadZipNode,
+} from './download-nodes';
 import { PdfToImagesNode } from './pdf-to-images-node';
-import { MergeNode } from './merge-node';
 import { AlternateMergeNode } from './alternate-merge-node';
-import { SplitNode } from './split-node';
-import { ExtractPagesNode } from './extract-pages-node';
-import { RotateNode } from './rotate-node';
-import { DeletePagesNode } from './delete-pages-node';
-import { ReversePagesNode } from './reverse-pages-node';
-import { AddBlankPageNode } from './add-blank-page-node';
+import {
+  ReversePagesNode,
+  RotateNode,
+  DeletePagesNode,
+  MergeNode,
+  ExtractPagesNode,
+  AddBlankPageNode,
+  SplitNode,
+} from './page-organization-nodes';
 import { DividePagesNode } from './divide-pages-node';
 import { NUpNode } from './n-up-node';
 import { FixPageSizeNode } from './fix-page-size-node';
@@ -47,12 +53,25 @@ import { PdfToCsvNode } from './pdf-to-csv-node';
 import { PdfToSvgNode } from './pdf-to-svg-node';
 import { PdfToMarkdownNode } from './pdf-to-markdown-node';
 import { ExtractImagesNode } from './extract-images-node';
-import { WordToPdfNode } from './word-to-pdf-node';
-import { ExcelToPdfNode } from './excel-to-pdf-node';
-import { PowerPointToPdfNode } from './powerpoint-to-pdf-node';
+import {
+  WordToPdfNode,
+  ExcelToPdfNode,
+  PowerPointToPdfNode,
+  OdgToPdfNode,
+  WpdToPdfNode,
+  WpsToPdfNode,
+  PagesToPdfNode,
+  PubToPdfNode,
+  VsdToPdfNode,
+} from './office-conversion-nodes';
 import { TextToPdfNode } from './text-to-pdf-node';
 import { SvgToPdfNode } from './svg-to-pdf-node';
-import { EpubToPdfNode } from './epub-to-pdf-node';
+import {
+  EpubToPdfNode,
+  MobiToPdfNode,
+  Fb2ToPdfNode,
+  CbzToPdfNode,
+} from './ebook-conversion-nodes';
 import { LinearizeNode } from './linearize-node';
 import { DeskewNode } from './deskew-node';
 import { PdfToPdfANode } from './pdf-to-pdfa-node';
@@ -63,18 +82,9 @@ import { FontToOutlineNode } from './font-to-outline-node';
 import { TableOfContentsNode } from './table-of-contents-node';
 import { EmailToPdfNode } from './email-to-pdf-node';
 import { XpsToPdfNode } from './xps-to-pdf-node';
-import { MobiToPdfNode } from './mobi-to-pdf-node';
-import { Fb2ToPdfNode } from './fb2-to-pdf-node';
-import { CbzToPdfNode } from './cbz-to-pdf-node';
 import { MarkdownToPdfNode } from './markdown-to-pdf-node';
 import { JsonToPdfNode } from './json-to-pdf-node';
 import { XmlToPdfNode } from './xml-to-pdf-node';
-import { WpdToPdfNode } from './wpd-to-pdf-node';
-import { WpsToPdfNode } from './wps-to-pdf-node';
-import { PagesToPdfNode } from './pages-to-pdf-node';
-import { OdgToPdfNode } from './odg-to-pdf-node';
-import { PubToPdfNode } from './pub-to-pdf-node';
-import { VsdToPdfNode } from './vsd-to-pdf-node';
 
 export interface NodeRegistryEntry {
   label: string;
