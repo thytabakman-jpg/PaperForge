@@ -3,16 +3,25 @@ import type { NodeCategory } from '../types';
 import { translateNodeLabel, translateNodeDescription } from '../i18n';
 import { PDFInputNode } from './pdf-input-node';
 import { ImageInputNode } from './image-input-node';
-import { DownloadNode } from './download-node';
+import {
+  DownloadNode,
+  DownloadPDFNode,
+  DownloadZipNode,
+} from './download-nodes';
 import { PdfToImagesNode } from './pdf-to-images-node';
-import { MergeNode } from './merge-node';
 import { AlternateMergeNode } from './alternate-merge-node';
-import { SplitNode } from './split-node';
-import { ExtractPagesNode } from './extract-pages-node';
-import { RotateNode } from './rotate-node';
-import { DeletePagesNode } from './delete-pages-node';
-import { ReversePagesNode } from './reverse-pages-node';
-import { AddBlankPageNode } from './add-blank-page-node';
+
+
+
+import {
+  ReversePagesNode,
+  RotateNode,
+  DeletePagesNode,
+  MergeNode,
+  ExtractPagesNode,
+  AddBlankPageNode,
+  SplitNode,
+} from './page-organization-nodes';
 import { DividePagesNode } from './divide-pages-node';
 import { NUpNode } from './n-up-node';
 import { FixPageSizeNode } from './fix-page-size-node';
@@ -58,7 +67,6 @@ import {
   PubToPdfNode,
   VsdToPdfNode,
 } from './office-conversion-nodes';
-
 import { TextToPdfNode } from './text-to-pdf-node';
 import { SvgToPdfNode } from './svg-to-pdf-node';
 import { EpubToPdfNode } from './epub-to-pdf-node';

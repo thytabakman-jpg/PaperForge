@@ -333,3 +333,12 @@ describe('consolidated Office workflow nodes', () => {
     expect(excel.getFilename()).toBe('c.XLSX');
   });
 });
+
+
+describe('grouped page and download workflow nodes', () => {
+  it('preserves relocated registered node types and their saved workflow identities', async () => {
+    const types = ['ReversePagesNode', 'RotateNode', 'DeletePagesNode', 'MergeNode', 'ExtractPagesNode', 'AddBlankPageNode', 'SplitNode', 'DownloadNode', 'DownloadPDFNode', 'DownloadZipNode'];
+    const nodes = await loadNodes(workflowJson(types.map(type => ({ type, controls: {} }))));
+    expect(nodes.map(node => node.nodeType)).toEqual(types);
+  });
+});
