@@ -33,6 +33,12 @@ has fixed each one; if it has, take upstream's version and remove the entry.
 
 The upstream commits Paperwing cherry-picked before 2.8.11 (the annotation viewer's origin check, signature dictionaries without /Type, scanner XPS files, Merge's notifications, wide tables in Markdown to PDF) are part of BentoPDF 2.8.11, merged in full.
 
+## PaperForge shared PDF.js assets
+
+PaperForge retains both upstream viewer implementations, including their JavaScript, CSS, source maps and notices. The annotation viewer's 246 byte-identical character maps, interface images and standard-font files are maintained once under `public/pdfjs-viewer/`. The pinned Git-blob manifest in `scripts/pdfjs-shared-assets.json` records each original identity. The Vite plugin serves the original paths in development and emits exact copies at those paths during builds; no network access or symlinks are needed. The original licence files remain in the canonical source and are emitted at both runtime locations.
+
+When updating either viewer, reassess the affected manifest entries against both upstream distributions before changing the hash or restoring a distinct asset. A changed or missing canonical asset fails the build instead of silently mixing viewer versions.
+
 ## Paperwing's name in BentoPDF's tools
 
 BentoPDF's pages, code and interface strings show its name in places (page titles, messages,

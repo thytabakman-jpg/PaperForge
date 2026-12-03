@@ -8,6 +8,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import handlebars from 'vite-plugin-handlebars';
 import { reskinPlugin } from './reskin/vite-plugin-reskin';
+import { sharedPdfjsAssets } from './scripts/pdfjs-shared-assets.mjs';
+import sharedPdfjsManifest from './scripts/pdfjs-shared-assets.json';
 import { resolve } from 'path';
 import fs from 'fs';
 import { createHash } from 'crypto';
@@ -719,6 +721,7 @@ export default defineConfig(({ command }) => {
         },
       }),
       reskinPlugin(),
+      sharedPdfjsAssets(sharedPdfjsManifest),
       languageRouterPlugin(),
       devPageTranslationsPlugin(),
       languageRedirectPlugin(),

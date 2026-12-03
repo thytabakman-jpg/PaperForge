@@ -54,7 +54,7 @@ jobs:
         run: npm ci
 
       - name: Verify desktop packaging contract
-        run: node --test desktop/tests/packaging.test.mjs desktop/tests/file-storage.test.mjs
+        run: node --test desktop/tests/packaging.test.mjs desktop/tests/file-storage.test.mjs scripts/pdfjs-shared-assets.test.mjs
 
       - name: Build web app
         working-directory: desktop
