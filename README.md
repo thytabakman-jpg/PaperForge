@@ -6,6 +6,8 @@ PaperForge is an open-source desktop PDF editor based on [Paperwing](https://git
 
 ## What PaperForge improves
 
+- **Simpler Office conversion maintenance:** nine document-conversion workflow types now share one file-input and conversion lifecycle while retaining their existing format choices and workflow identities.
+
 - **Safer exports:** concurrent scans and batch exports with the same filename now receive distinct names without overwriting an existing document.
 - **More reliable saving:** ordinary saves remain ordered and atomic; failed saves do not block later attempts.
 - **Reliable external-change monitoring:** closed documents no longer leave pending notifications, and filesystem events without filenames still check authorized open documents.

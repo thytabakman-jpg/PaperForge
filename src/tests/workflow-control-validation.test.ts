@@ -304,3 +304,32 @@ describe('workflow password controls', () => {
     ).toBe('');
   });
 });
+
+
+describe('consolidated Office workflow nodes', () => {
+  it('retains all nine workflow identities', async () => {
+    const types = ['WordToPdfNode', 'ExcelToPdfNode', 'PowerPointToPdfNode', 'OdgToPdfNode', 'WpdToPdfNode', 'WpsToPdfNode', 'PagesToPdfNode', 'PubToPdfNode', 'VsdToPdfNode'];
+    const nodes = await loadNodes(workflowJson(types.map(type => ({ type, controls: {} }))));
+    expect(nodes.map(node => node.nodeType)).toEqual(types);
+  });
+
+  it('keeps format filters and file state independent', async () => {
+    type OfficeInput = BaseWorkflowNode & {
+      addFiles(files: File[]): Promise<void>;
+      getFilenames(): string[];
+      getFilename(): string;
+      removeFile(index: number): void;
+    };
+    const word = createNodeByType('WordToPdfNode') as OfficeInput;
+    const excel = createNodeByType('ExcelToPdfNode') as OfficeInput;
+    const input = [new File(['x'], 'a.DOCX'), new File(['x'], 'b.rtf'), new File(['x'], 'c.XLSX'), new File(['x'], 'bad.pdf')];
+    await word.addFiles(input);
+    await excel.addFiles(input);
+    expect(word.getFilenames()).toEqual(['a.DOCX', 'b.rtf']);
+    expect(word.getFilename()).toBe('2 documents');
+    expect(excel.getFilenames()).toEqual(['c.XLSX']);
+    word.removeFile(0);
+    expect(word.getFilename()).toBe('b.rtf');
+    expect(excel.getFilename()).toBe('c.XLSX');
+  });
+});

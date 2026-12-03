@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Consolidate nine Office conversion workflow-node files into a single responsibility-based module. Preserve format-specific filters, filename policies and workflow identities; share the common LibreOffice conversion lifecycle and add import and input-state regression tests.
+
 - Centralize uniform, per-page and custom-angle PDF rotation; reuse one page-reversal operation across individual and workflow tools. Centralize page-range policies without changing their indexing, ordering or validation. Add regression coverage for the shared operations.
 
 - Separate external file monitoring and recent-document state from the Electron controller. Cancel stale notifications and taskbar updates, handle unnamed filesystem events, and protect recent history from partial writes. Add eleven focused regression tests.

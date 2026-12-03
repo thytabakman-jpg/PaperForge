@@ -47,9 +47,18 @@ import { PdfToCsvNode } from './pdf-to-csv-node';
 import { PdfToSvgNode } from './pdf-to-svg-node';
 import { PdfToMarkdownNode } from './pdf-to-markdown-node';
 import { ExtractImagesNode } from './extract-images-node';
-import { WordToPdfNode } from './word-to-pdf-node';
-import { ExcelToPdfNode } from './excel-to-pdf-node';
-import { PowerPointToPdfNode } from './powerpoint-to-pdf-node';
+import {
+  WordToPdfNode,
+  ExcelToPdfNode,
+  PowerPointToPdfNode,
+  OdgToPdfNode,
+  WpdToPdfNode,
+  WpsToPdfNode,
+  PagesToPdfNode,
+  PubToPdfNode,
+  VsdToPdfNode,
+} from './office-conversion-nodes';
+
 import { TextToPdfNode } from './text-to-pdf-node';
 import { SvgToPdfNode } from './svg-to-pdf-node';
 import { EpubToPdfNode } from './epub-to-pdf-node';
@@ -69,12 +78,12 @@ import { CbzToPdfNode } from './cbz-to-pdf-node';
 import { MarkdownToPdfNode } from './markdown-to-pdf-node';
 import { JsonToPdfNode } from './json-to-pdf-node';
 import { XmlToPdfNode } from './xml-to-pdf-node';
-import { WpdToPdfNode } from './wpd-to-pdf-node';
-import { WpsToPdfNode } from './wps-to-pdf-node';
-import { PagesToPdfNode } from './pages-to-pdf-node';
-import { OdgToPdfNode } from './odg-to-pdf-node';
-import { PubToPdfNode } from './pub-to-pdf-node';
-import { VsdToPdfNode } from './vsd-to-pdf-node';
+
+
+
+
+
+
 
 export interface NodeRegistryEntry {
   label: string;
