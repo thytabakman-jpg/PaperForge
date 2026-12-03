@@ -1,3 +1,13 @@
+# Installing PaperForge
+
+For a development build, sign in to GitHub and open [PaperForge desktop builds](https://github.com/thytabakman-jpg/PaperForge/actions/workflows/release.yml?query=branch%3Amain). Select a successful run for the desired commit, download the `paperforge-Windows` or `paperforge-macOS` artifact, and extract the archive. On Windows, run the Setup executable or extract the portable package and launch PaperForge.exe. The packages are unsigned development builds, not a qualified public release.
+
+Qualified installers will be listed on [PaperForge Releases](https://github.com/thytabakman-jpg/PaperForge/releases). The download links in the inherited installation documentation below are **Paperwing downloads**, not PaperForge releases.
+
+## Inherited Paperwing installation reference
+
+The original instructions below are retained verbatim for upstream provenance and reference. Product names, download links and release details in this section refer to Paperwing, not to current PaperForge installers.
+
 # Installing Paperwing
 
 Download Paperwing from **[paperwingapp.com](https://paperwingapp.com/#download)**, which picks the

@@ -52,6 +52,8 @@ For a development build, sign in to GitHub and open [PaperForge desktop builds](
 
 Qualified installers will be listed on [PaperForge Releases](https://github.com/thytabakman-jpg/PaperForge/releases). The download links in the inherited documentation below are **Paperwing downloads**, not PaperForge releases.
 
+See the [installation guide](docs/INSTALL.md) for current PaperForge installation information and the separately labelled upstream reference.
+
 To build the current inherited application from the PaperForge source, use Node.js 22 or newer and follow the inherited [build instructions](docs/BUILDING.md), including the native helper requirements for packaging.
 
 ```bash
