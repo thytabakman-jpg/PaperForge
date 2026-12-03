@@ -33,13 +33,8 @@ PaperForge is an open-source desktop PDF editor based on [Paperwing](https://git
 - **Simpler PDF viewer maintenance:** identical fonts, character maps and interface images now have one maintained source. Existing viewer paths are restored locally at build time; both viewer implementations and their licences are retained.
 - **Independent installation and updates:** PaperForge has its own application identity, installer and update repository. Existing PDF engines and native capabilities remain in place, including bundled LibreOffice conversion assets.
 
-The file-persistence repair passed six local regression tests and the subsequent GitHub test and desktop build workflows. Four shared-asset fixture tests and six document-recovery tests also pass locally. A Windows checkout newline-conversion defect in the shared-asset build has been corrected; complete cross-platform validation runs in GitHub Actions.
+For the development history and earlier verification records, see the [changelog](CHANGELOG.md). Current test and build results are available in [GitHub Actions](https://github.com/thytabakman-jpg/PaperForge/actions). For the governing development methodology, see [contribution guidance](CONTRIBUTING.md).
 
-## Governing improvement objective
-
-Understand the existing file and subsystem responsibilities before changing them. Repair demonstrable defects, reorganize and consolidate without losing information or behaviour, enhance existing capabilities where the benefit is identifiable, and integrate MCP with the existing application and PDF engines rather than building a parallel system.
-
-The pinned Paperwing source is the functional reference. Retain its features, safety boundaries, cross-platform behaviour, native helpers, licensing and authorship. Use the actual [Take-5](https://github.com/thytabakman-jpg/Take-5) Goal, Architecture, Repair and Consolidate/Compile procedures where available; mark incomplete execution or validation as open rather than substituting a claim of certification. Keep changes narrowly scoped and reversible, preserve existing regression tests, and verify changed behaviour against the inherited baseline before qualification. Build, testing and release serve this objective; they do not replace it.
 
 ## Paperwing and PaperForge
 

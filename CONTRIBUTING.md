@@ -1,3 +1,15 @@
+# Contributing to PaperForge
+
+PaperForge preserves upstream authorship and inherited functionality while allowing justified improvements to the existing application. The following policy governs current PaperForge contributions; the upstream guidance below is retained for reference and does not prohibit authorized repairs to inherited code.
+
+## Governing improvement objective
+
+Understand the existing file and subsystem responsibilities before changing them. Repair demonstrable defects, reorganize and consolidate without losing information or behaviour, enhance existing capabilities where the benefit is identifiable, and integrate MCP with the existing application and PDF engines rather than building a parallel system.
+
+The pinned Paperwing source is the functional reference. Retain its features, safety boundaries, cross-platform behaviour, native helpers, licensing and authorship. Use the actual [Take-5](https://github.com/thytabakman-jpg/Take-5) Goal, Architecture, Repair and Consolidate/Compile procedures where available; mark incomplete execution or validation as open rather than substituting a claim of certification. Keep changes narrowly scoped and reversible, preserve existing regression tests, and verify changed behaviour against the inherited baseline before qualification. Build, testing and release serve this objective; they do not replace it.
+
+## Inherited Paperwing contribution guidance
+
 # Contributing to Paperwing
 
 Thanks for helping make Paperwing better! Bug reports, ideas, documentation fixes and pull requests

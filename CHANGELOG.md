@@ -45,6 +45,12 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 - Preserve existing exported filenames and internal integration identifiers; update remaining desktop-facing wording and matching tests.
 - Development only: full regression verification, native Take-5 execution, MCP and public release remain open.
 
+### Earlier development verification (historical)
+
+These are the original recorded results for earlier development revisions, not qualification of the current main branch. Current results are available in [GitHub Actions](https://github.com/thytabakman-jpg/PaperForge/actions/workflows/tests.yml?query=branch%3Amain).
+
+The file-persistence repair passed six local regression tests and the subsequent GitHub test and desktop build workflows. Four shared-asset fixture tests and six document-recovery tests also pass locally. A Windows checkout newline-conversion defect in the shared-asset build has been corrected; complete cross-platform validation runs in GitHub Actions.
+
 ## [1.3.1] — 2026-11-08
 
 ### Fixed
