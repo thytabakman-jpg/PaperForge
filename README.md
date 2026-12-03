@@ -1,3 +1,46 @@
+# PaperForge
+
+PaperForge is an open-source desktop PDF editor based on [Paperwing](https://github.com/rohanvijaykumar/paperwing) by Rohan Vijaykumar and [BentoPDF](https://github.com/alam00000/bentopdf) by Alam and contributors. Its development goal is to preserve the inherited local PDF editing, conversion, scanning, signing and document-management capabilities while improving the architecture and adding optional, permission-controlled AI integration through the Model Context Protocol (MCP).
+
+**Development status:** PaperForge 1.0 is not released. No PaperForge installer or functioning MCP integration has been verified. The inherited source baseline is [`a4c97e5`](https://github.com/thytabakman-jpg/PaperForge/commit/a4c97e59b5dd9361a2474fc84c7a2cc1529a4fe0). The original source history, author credits, [AGPL-3.0 licence](LICENSE), and [third-party notices](NOTICE.md) are retained.
+
+## Paperwing and PaperForge
+
+| | Paperwing (inherited baseline) | PaperForge |
+| --- | --- | --- |
+| Desktop PDF workspace and tools | Existing upstream implementation | Inherited; functional regression verification pending |
+| Local PDF processing | Existing local processing with some on-demand engine and font downloads | Inherited; no new processing engine |
+| Internal architecture | Existing upstream structure | Repair and consolidation pending |
+| MCP | Not established in the inherited release | Planned; not available yet |
+| Windows installer | Upstream releases | Not built or verified yet |
+
+## Installation and development
+
+PaperForge installers, once qualified, will be listed on [PaperForge Releases](https://github.com/thytabakman-jpg/PaperForge/releases). The download links in the inherited documentation below are **Paperwing downloads**, not PaperForge releases.
+
+To build the current inherited application from the PaperForge source, use Node.js 22 or newer and follow the inherited [build instructions](docs/BUILDING.md), including the native helper requirements for packaging.
+
+```bash
+git clone https://github.com/thytabakman-jpg/PaperForge.git
+cd PaperForge
+npm ci
+cd desktop
+npm ci
+npm run dev
+```
+
+The current build retains Paperwing's application identity and updater configuration. Do not distribute it as PaperForge 1.0 until those settings and release artefacts have been verified.
+
+## MCP configuration and privacy
+
+MCP is not implemented or enabled in this revision, and there are no PaperForge MCP setup commands yet. The intended design is opt-in local operation through the existing application, access restricted to explicitly authorised documents, protection of original files, and explicit approval for destructive actions and digital signatures. Local PDF processing is distinct from AI inference: an AI client may transmit prompts, selected document content and tool results to its model provider. No ChatGPT connection has been tested.
+
+## Inherited Paperwing documentation
+
+The original upstream README follows, retained verbatim for feature documentation, screenshots, attribution, known network dependencies and technical build context. References to Paperwing, its version numbers, release links and service locations describe the upstream application, not a released PaperForge build.
+
+---
+
 <p align="center">
   <img src="desktop/build/icon.png" alt="Paperwing" width="128" height="128" />
 </p>
