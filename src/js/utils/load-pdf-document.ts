@@ -10,7 +10,8 @@ let qpdfOperationId = 0;
 
 async function runQpdf(
   pdf: Uint8Array,
-  args: string[]
+  args: string[],
+  strict = false
 ): Promise<Uint8Array | null> {
   // The engine is shared; never read an earlier operation's output file.
   const prefix = `/paperforge-repair-${++qpdfOperationId}`;
@@ -23,11 +24,13 @@ async function runQpdf(
       try {
         qpdf.callMain([input, ...args, output]);
       } catch (e) {
+        if (strict) throw e;
         console.warn('[loadPdfDocument] qpdf repair warning:', e);
       }
       try {
         return qpdf.FS.readFile(output, { encoding: 'binary' });
       } catch (e) {
+        if (strict) throw e;
         console.warn('[loadPdfDocument] Failed to read repaired output:', e);
         return null;
       }
@@ -41,13 +44,21 @@ async function runQpdf(
       }
     }
   } catch (e) {
+    if (strict) throw e;
     console.warn('[loadPdfDocument] qpdf not available for repair:', e);
     return null;
   }
 }
 
-function repairPdfBytes(pdf: Uint8Array): Promise<Uint8Array | null> {
+export function repairPdfBytes(pdf: Uint8Array): Promise<Uint8Array | null> {
   return runQpdf(pdf, ['--decrypt']);
+}
+
+/** Workflow repair retains strict error propagation; all callers share isolation. */
+export async function repairPdfBytesStrict(pdf: Uint8Array): Promise<Uint8Array> {
+  const repaired = await runQpdf(pdf, ['--decrypt'], true);
+  if (repaired === null) throw new Error(trText('PDF repair failed.'));
+  return repaired;
 }
 
 export async function removeUnreferencedObjects(

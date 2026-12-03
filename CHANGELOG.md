@@ -6,6 +6,8 @@ PaperForge changes are recorded under Unreleased until a qualified release. The 
 
 ## [Unreleased]
 
+- Route standalone PDF repair and workflow repair through the shared isolated qpdf lifecycle; retain lenient warning recovery and strict workflow error propagation. Add regression checks for both policies.
+
 - Remove superseded commented TypeScript configuration, bookmark-title implementation and inactive Markdown converter import. Retain the original text in Git history; no executable statements or active compiler options changed.
 
 - Share PDF table traversal and CSV serialization across standalone CSV, Excel and Extract Tables tools and workflow output nodes. Close each opened PyMuPDF document on success and failure; preserve progress reporting and format-specific export policies. Add shared utility regression tests.

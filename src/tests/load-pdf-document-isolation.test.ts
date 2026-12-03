@@ -34,7 +34,11 @@ vi.mock('../js/utils/helpers.js', () => ({
   }),
 }));
 
-import { removeUnreferencedObjects } from '../js/utils/load-pdf-document.js';
+import {
+  removeUnreferencedObjects,
+  repairPdfBytes,
+  repairPdfBytesStrict,
+} from '../js/utils/load-pdf-document.js';
 
 beforeEach(() => {
   state.files.clear();
@@ -70,6 +74,25 @@ describe('isolated qpdf repair operations', () => {
     ));
     expect(results.map((bytes) => bytes[0])).toEqual([1, 2, 3]);
     expect(new Set(state.unlinks).size).toBe(6);
+    expect(state.files.size).toBe(0);
+  });
+});
+
+describe('shared repair error policies', () => {
+  it('keeps lenient repair and strict workflow behaviour distinct', async () => {
+    state.mode = 'warning';
+    expect(await repairPdfBytes(Uint8Array.of(51))).toEqual(Uint8Array.of(51));
+    await expect(repairPdfBytesStrict(Uint8Array.of(52))).rejects.toThrow('repair warning');
+    expect(state.files.size).toBe(0);
+    state.mode = 'fail';
+    expect(await repairPdfBytes(Uint8Array.of(53))).toBeNull();
+    await expect(repairPdfBytesStrict(Uint8Array.of(54))).rejects.toThrow('engine failed');
+  });
+
+  it('preserves strict cleanup after a write failure', async () => {
+    state.mode = 'writefail';
+    await expect(repairPdfBytesStrict(Uint8Array.of(55))).rejects.toThrow('write failed');
+    expect(state.unlinks).toHaveLength(2);
     expect(state.files.size).toBe(0);
   });
 });
