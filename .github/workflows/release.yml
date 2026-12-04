@@ -11,6 +11,8 @@ on:
       - '.github/workflows/release.yml'
       - 'desktop/scripts/verify-release-ref.mjs'
       - 'desktop/scripts/smoke-packaged.mjs'
+      - 'desktop/scripts/verify-release-qualification.mjs'
+      - 'desktop/tests/release-qualification.test.mjs'
   workflow_dispatch:
 
 permissions:
@@ -21,6 +23,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  qualify:
+    name: Verify exact main qualification
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Test qualification policy
+        run: node --test desktop/tests/release-qualification.test.mjs
+      - name: Require successful main workflows for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node desktop/scripts/verify-release-qualification.mjs
+
   build:
     name: Build (${{ matrix.name }})
     strategy:
@@ -183,7 +206,7 @@ jobs:
   # engine release route for compatibility with the inherited fallback.
   engine:
     name: Publish on-demand engine files
-    needs: build
+    needs: [build, qualify]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -224,7 +247,7 @@ jobs:
     name: Create draft release
     permissions:
       contents: write
-    needs: [build, engine]
+    needs: [build, engine, qualify]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
