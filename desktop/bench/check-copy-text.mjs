@@ -122,15 +122,41 @@ const menuButton = () =>
         (b.getAttribute('aria-label') || b.title) === 'Copy text'
     );
   });
-const clickMenuButton = () =>
-  page.evaluate(() => {
+// Annotation selection and the viewer's floating menu render separately.
+// Wait for the actual visible control, not a fixed delay or a hidden button.
+const waitForCopyMenu = async () => {
+  try {
+    const handle = await page.waitForFunction(
+      () => {
+        const root = document.querySelector('embedpdf-container')?.shadowRoot;
+        return !!root && [...root.querySelectorAll('button')].some(
+          (b) =>
+            b.getClientRects().length &&
+            (b.getAttribute('aria-label') || b.title) === 'Copy text'
+        );
+      },
+      { timeout: 5000 }
+    );
+    await handle.dispose();
+    return true;
+  } catch (error) {
+    if (error.name !== 'TimeoutError') throw error;
+    return false;
+  }
+};
+const clickMenuButton = async () => {
+  if (!(await waitForCopyMenu())) return false;
+  return page.evaluate(() => {
     const root = document.querySelector('embedpdf-container').shadowRoot;
     const b = [...root.querySelectorAll('button')].find(
-      (x) => (x.getAttribute('aria-label') || x.title) === 'Copy text'
+      (x) =>
+        x.getClientRects().length &&
+        (x.getAttribute('aria-label') || x.title) === 'Copy text'
     );
     b?.click();
     return !!b;
   });
+};
 const toasts = () =>
   page.evaluate(() => document.querySelector('#toasts')?.textContent ?? '');
 
@@ -138,7 +164,7 @@ const toasts = () =>
 const PHRASE = 'Scope of work';
 check(!!(await markUp(PHRASE, 9)), 'a highlight is made and selected');
 // Inspect the selected annotation menu before the copy shortcut can dismiss it.
-check(await menuButton(), 'its menu offers Copy text');
+check(await waitForCopyMenu(), 'its menu offers Copy text');
 await copyKey();
 check(
   (await lastCopy())?.replace(/\s+/g, ' ').trim() === PHRASE,
