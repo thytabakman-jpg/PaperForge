@@ -96,6 +96,20 @@ const clickText = async (selector, label) => {
   return false;
 };
 
+
+// Certificate discovery replaces a loading row with the returned identities.
+// That changes the height of the centred dialog and moves Configure. Wait
+// for the settled list before using Puppeteer's real pointer click.
+async function openConfigure() {
+  await page.waitForSelector('#cid-dialog #cid-configure', { visible: true });
+  await page.waitForFunction(() => {
+    const list = document.querySelector('#cid-dialog .cid-list');
+    return list && !list.textContent.includes('Looking for your Digital IDs');
+  }, { timeout: 30000 });
+  await page.locator('#cid-dialog #cid-configure').click();
+  await page.waitForSelector('#cfg-dialog #cfg-continue', { visible: true });
+}
+
 try {
   // The document is open and shown
   const ready = await until(
@@ -282,11 +296,9 @@ try {
 
   // A second signature, with a new self-signed ID (saved as a .pfx)
   await drawBox(0.78, 0.88);
-  await until(() => visible('#cid-dialog'));
-  await page.click('#cid-configure');
-  await until(() => visible('#cfg-dialog'));
+  await openConfigure();
   await shot('08-configure', '#cfg-dialog');
-  await page.click('#cfg-dialog input[value="create"]');
+  await page.locator('#cfg-dialog input[value="create"]').click();
   await page.click('#cfg-continue');
   await until(() => visible('#newid-dialog'));
   await page.type('#newid-name', 'Bench Signer');
@@ -325,9 +337,7 @@ try {
 
   // An ID file with the wrong password
   await drawBox(0.3, 0.38);
-  await until(() => visible('#cid-dialog'));
-  await page.click('#cid-configure');
-  await until(() => visible('#cfg-dialog'));
+  await openConfigure();
   const choosing = page.waitForFileChooser({ timeout: 10000 });
   await page.click('#cfg-continue');
   const chooser = await choosing;
@@ -352,9 +362,7 @@ try {
 
   // A third, with the ID file (Use a file) and Lock document after signing
   await drawBox(0.4, 0.5);
-  await until(() => visible('#cid-dialog'));
-  await page.click('#cid-configure');
-  await until(() => visible('#cfg-dialog'));
+  await openConfigure();
   const choosing2 = page.waitForFileChooser({ timeout: 10000 });
   await page.click('#cfg-continue');
   await (await choosing2).accept([join(OUT, 'Bench Signer.pfx')]);
