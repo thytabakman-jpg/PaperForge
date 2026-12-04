@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
@@ -48,10 +49,28 @@ try {
   console.log(`Installed PaperForge opened ${basename(fixture)} in its real PDF workspace.`);
 } finally {
   clearTimeout(timer);
-  browser?.disconnect();
-  if (child.pid && child.exitCode === null && child.signalCode === null) {
+  // Let Chromium flush its profile and shut down its helper processes before
+  // removing the temporary directory. A hard kill can leave helpers writing.
+  if (browser) {
+    await Promise.race([
+      browser.close().catch(() => {}),
+      delay(5000, undefined, { ref: false }),
+    ]);
+    browser.disconnect();
+  }
+  const running = () =>
+    child.pid && child.exitCode === null && child.signalCode === null;
+  if (running()) {
+    await Promise.race([
+      exited.catch(() => {}),
+      delay(5000, undefined, { ref: false }),
+    ]);
+  }
+  if (running()) {
     child.kill('SIGKILL');
     await exited.catch(() => {});
   }
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  // Allow remaining OS/Chromium cleanup to settle, without hiding a real
+  // cleanup failure or relaxing the PDF-open assertion.
+  rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 }
