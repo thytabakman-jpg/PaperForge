@@ -189,22 +189,10 @@ In GitHub Actions, add these as repository secrets and expose them as environmen
 
 PaperForge's application version is owned by `desktop/package.json` and its lockfile. The root package version identifies the inherited BentoPDF layer; it is not the desktop release version. The old root release commands (`npm run release`, `release:minor`, and `release:major`) are retained as non-mutating guidance to prevent an accidental upstream-version bump, Git push, or tag. The obsolete root `obfuscate` alias had no implementation and is removed.
 
-1. Update the desktop version and lockfile together with `npm --prefix desktop version patch --no-git-tag-version --ignore-scripts` (use `minor` or `major` for the appropriate release), and add a section to `CHANGELOG.md`.
-2. Update `docs/RELEASE_NOTES.md` (it becomes the GitHub release description).
-   Run `node desktop/scripts/contributors.mjs` and add anyone new to `CONTRIBUTORS.md` (code, and
-   bug reports that were fixed).
-3. Commit, then tag and push the branch and the tag (push only this one tag: GitHub doesn't start
-   workflows when more than three tags are pushed at once):
-   ```bash
-   git tag v1.0.0
-   git push origin main
-   git push origin v1.0.0
-   ```
-4. The **Release desktop apps** workflow builds Windows and macOS on GitHub's runners (about
-   15–25 minutes) and creates a **draft release** with all installers and a `SHA256SUMS.txt`.
-   It also publishes the LibreOffice engine files to an `engine-libreoffice-<hash>` pre-release
-   if that engine version hasn't been published yet. Leave that pre-release in place: older or fallback clients can use it.
-5. Open the draft on GitHub, check the notes and assets, and click **Publish release**.
+1. For the first PaperForge release, keep the existing desktop version (`1.0.0`). For later releases, update the desktop version and lockfile together with `npm --prefix desktop version patch --no-git-tag-version --ignore-scripts` (use `minor` or `major` when appropriate). Update `CHANGELOG.md`, `docs/RELEASE_NOTES.md`, and contributor credit.
+2. Submit those changes through a pull request. After merge, wait for **Tests** and **Release desktop apps** to pass on the exact `main` commit. The release workflow installs the Windows Setup package and opens a PDF with it. On macOS it mounts the DMG for the runner's architecture, copies the app and opens the same PDF. For changes that affect the Mac app, also verify its dedicated macOS test suite.
+3. Tag the qualified commit with its exact desktop version, for example `git tag v1.0.0 <qualified-main-sha>` and `git push origin v1.0.0`. The workflow rejects a tag based on the inherited web version.
+4. The tag builds and tests the packages again before creating a draft release. Check the notes, installer assets, updater metadata, `SHA256SUMS.txt`, and `SOURCE-COMMIT.txt` before publishing. Keep the automatically generated `engine-libreoffice-<hash>` pre-release in place for fallback clients.
 
 The in-app update check compares against the latest _published_ release of the repository set in
 `desktop/package.json` → `paperwing.repository`.
