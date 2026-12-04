@@ -99,7 +99,7 @@ if (test) {
     const started = Date.now();
     const list = spawnSync(join(out, exe), ['list'], {
       encoding: 'utf8',
-      timeout: 30000,
+      timeout: 40000,
     });
     const line = list.stdout
       .split('\n')

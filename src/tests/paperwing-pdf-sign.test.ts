@@ -709,6 +709,12 @@ describe('long-term validation (DSS)', () => {
 });
 
 describe('placement on rotated and cropped pages', () => {
+  // Load the independent PDF.js geometry oracle before the individual tests.
+  // Cold initialization on Windows CI can exceed the per-test 10 s budget.
+  beforeAll(async () => {
+    await import('pdfjs-dist/legacy/build/pdf.mjs');
+  }, 30000);
+
   /** A page with this rotation, CropBox (and MediaBox) */
   async function page(rotate: number, media: number[], crop: number[]) {
     const doc = await PDFDocument.create();
