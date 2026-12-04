@@ -6,10 +6,15 @@ on:
   push:
     tags: ['v*']
     branches: ['main']
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'desktop/scripts/verify-release-ref.mjs'
+      - 'desktop/scripts/smoke-packaged.mjs'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -29,6 +34,7 @@ jobs:
             os: macos-latest
             target: --mac
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     env:
       HUSKY: 0
       # Unsigned builds: no code-signing certificate is configured.
@@ -45,6 +51,9 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             desktop/package-lock.json
+
+      - name: Verify PaperForge release identity
+        run: node desktop/scripts/verify-release-ref.mjs
 
       - name: Install BentoPDF dependencies
         run: npm ci
@@ -121,6 +130,43 @@ jobs:
           if (!(Test-Path -LiteralPath $installer -PathType Leaf)) { throw "Missing installer: $installer" }
           Get-FileHash -Algorithm SHA256 -LiteralPath $installer
 
+      - name: Install and open a PDF in the Windows release
+        if: matrix.name == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
+          $setup = (Resolve-Path "desktop/release/PaperForge-Setup-$version-x64.exe").Path
+          $install = Join-Path $env:RUNNER_TEMP "paperforge-smoke-install"
+          $process = Start-Process -FilePath $setup -ArgumentList "/S /D=$install" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "PaperForge installation failed: $($process.ExitCode)" }
+          node desktop/scripts/smoke-packaged.mjs (Join-Path $install "PaperForge.exe") src/tests/fixtures/sample.pdf
+          if ($LASTEXITCODE -ne 0) { throw "Installed PaperForge smoke test failed" }
+
+      - name: Mount and open a PDF in the native macOS release
+        if: matrix.name == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./desktop/package.json").version')
+          case "$(uname -m)" in
+            arm64) arch=arm64 ;;
+            x86_64) arch=x64 ;;
+            *) echo 'Unsupported macOS runner architecture'; exit 1 ;;
+          esac
+          dmg="desktop/release/PaperForge-$version-mac-$arch.dmg"
+          mount_dir=$(mktemp -d)
+          install_dir=$(mktemp -d)
+          cleanup() {
+            hdiutil detach "$mount_dir" >/dev/null 2>&1 || true
+            rm -rf "$mount_dir" "$install_dir"
+          }
+          trap cleanup EXIT
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount_dir"
+          ditto "$mount_dir/PaperForge.app" "$install_dir/PaperForge.app"
+          hdiutil detach "$mount_dir"
+          node desktop/scripts/smoke-packaged.mjs "$install_dir/PaperForge.app/Contents/MacOS/PaperForge" src/tests/fixtures/sample.pdf
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -137,6 +183,9 @@ jobs:
   # engine release route for compatibility with the inherited fallback.
   engine:
     name: Publish on-demand engine files
+    needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     env:
@@ -173,6 +222,8 @@ jobs:
 
   release:
     name: Create draft release
+    permissions:
+      contents: write
     needs: [build, engine]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
@@ -188,7 +239,10 @@ jobs:
 
       - name: Checksums
         working-directory: artifacts
-        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > SOURCE-COMMIT.txt
+          sha256sum * > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
 
       - name: Create draft release
         uses: softprops/action-gh-release@v3
