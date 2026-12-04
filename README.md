@@ -4,6 +4,22 @@ PaperForge is a local, open-source desktop PDF editor based on [Paperwing](https
 
 **Status:** PaperForge 1.0 is in development. Successful CI artifacts are development builds, not a qualified public release. Native MCP integration is planned, not implemented.
 
+## What PaperForge adds
+
+PaperForge builds on Paperwing 1.3.1 and its BentoPDF integration. It retains upstream PDF engines, native scanning, certificate signing and the desktop workspace. The PaperForge-specific changes focus on reliability and maintainability:
+
+- Safer local saves, collision-safe batch exports, crash recovery and recent-document history.
+- Shared tool navigation and reusable PDF operations for rotation, page selection, watermarks, repair, conversion and table extraction.
+- Isolated temporary files and engine initialization, with cleanup and retry handling for failed operations.
+- Consolidated PDF.js assets and shared workflow components while preserving existing tools and their behaviour.
+- Separate PaperForge application, installer and update identities, with bundled LibreOffice conversion assets.
+
+See the [PaperForge changes under Unreleased](CHANGELOG.md#unreleased) for the detailed implementation history. The [upstream credits and licence](#credits-and-licence) below identify the original projects and authors.
+
+## Download and release status
+
+[GitHub Releases](https://github.com/thytabakman-jpg/PaperForge/releases) is the official distribution location. Development builds are available through [desktop build workflows](https://github.com/thytabakman-jpg/PaperForge/actions/workflows/release.yml?query=branch%3Amain), but an uploaded build alone does not establish release qualification. Public release readiness depends on regression and platform packaging verification for the exact source revision. Native MCP integration is a separate future enhancement, not an advertised capability or a requirement for the current release.
+
 ## Capabilities
 
 - Open, view, edit and annotate PDFs in a tabbed workspace.
