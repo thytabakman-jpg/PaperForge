@@ -11,7 +11,7 @@
  * Shortcuts use ⌘ on macOS, Ctrl elsewhere.
  *   node bench/check-shell.mjs
  */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -250,10 +250,18 @@ const dialog = await page.evaluate(() => {
     }
   );
 });
+const noteText = readFileSync(
+  new URL('../../docs/RELEASE_NOTES.md', import.meta.url),
+  'utf8'
+).split('<!-- end of the notes shown in the app -->')[0];
+const expectedSections = [...noteText.matchAll(/^### (.+)$/gm)].map((m) => m[1]);
+const expectedItems = [...noteText.matchAll(/^- /gm)].length;
 check(
   dialog?.title === `What's new in PaperForge ${version}` &&
-    dialog.sections.length >= 2 &&
-    dialog.items > 3,
+    expectedSections.length > 0 &&
+    expectedItems > 0 &&
+    JSON.stringify(dialog.sections) === JSON.stringify(expectedSections) &&
+    dialog.items === expectedItems,
   "What's new shows this version's notes",
   JSON.stringify(dialog)
 );

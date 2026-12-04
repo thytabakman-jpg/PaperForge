@@ -345,6 +345,23 @@ export const allToolGroups = (): ToolGroup[] => [
   ...groups,
 ];
 
+/** Search catalogue aliases and canonical names in display order. */
+export function searchTools(q: string): AppTool[] {
+  const query = q.trim().toLowerCase();
+  const seen = new Set<string>();
+  const out: AppTool[] = [];
+  for (const g of allToolGroups()) {
+    for (const t of g.tools) {
+      if (seen.has(t.id)) continue;
+      if (!query || `${t.name} ${t.desc}`.toLowerCase().includes(query)) {
+        seen.add(t.id);
+        out.push(t);
+      }
+    }
+  }
+  return out;
+}
+
 /** Pick a "create PDF" tool for a dropped non-PDF file */
 export function toolForFile(file: File): AppTool | undefined {
   const ext = (file.name.split('.').pop() || '').toLowerCase();
