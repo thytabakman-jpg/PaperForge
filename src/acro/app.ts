@@ -31,6 +31,8 @@ import {
 import { Thumbnails, thumbUrl } from './thumbnails';
 import { folderHints, formatBytes, formatOpened } from './document-labels';
 import { fingerprint, hasSignatures } from './document-integrity';
+import { createViewPersistence } from './view-persistence';
+import { actionPages, selectPage } from './page-selection';
 import { ABOUT_ART } from './edition';
 import { desktop, isMac, key, toFile } from './desktop';
 import type { FormInfo } from './forms';
@@ -606,6 +608,7 @@ let activeId = 'home';
 let tabSeq = 0;
 
 const viewer = new Viewer($('#viewer-host'));
+const { noteView, flushView } = createViewPersistence(viewer, updateRecent);
 /** Full screen shows one page at a time (present.ts) */
 let presenting: Presentation | null = null;
 /** Home's previews of recent files; made in the background only on Home */
@@ -1998,36 +2001,6 @@ async function lastView(
     source.path ? r.path === source.path : r.id === recentId
   );
   return entry?.view;
-}
-
-/** Saves where a document is (page, zoom) after it changes: at most every
- *  800 ms while scrolling, and straight away when its tab closes or the app
- *  quits (see flushView) */
-const viewTimers = new Map<string, ReturnType<typeof setTimeout>>();
-function noteView(tab: Tab) {
-  if (!tab.tracksView || !tab.recentId || viewTimers.has(tab.id)) return;
-  viewTimers.set(
-    tab.id,
-    setTimeout(() => {
-      viewTimers.delete(tab.id);
-      void saveView(tab);
-    }, 800)
-  );
-}
-
-function saveView(tab: Tab): Promise<void> | undefined {
-  const zoom = viewer.zoom(tab.id);
-  const page = viewer.pageInfo(tab.id)?.current;
-  if (!tab.tracksView || !tab.recentId || !zoom || !page) return undefined;
-  return updateRecent(tab.recentId, { view: { page, zoom } });
-}
-
-/** Save a pending view change now (before the document goes away) */
-function flushView(tab: Tab): Promise<void> | undefined {
-  if (!viewTimers.has(tab.id)) return undefined;
-  clearTimeout(viewTimers.get(tab.id));
-  viewTimers.delete(tab.id);
-  return saveView(tab);
 }
 
 /** Recovery copy of a document that isn't on disk yet; returns its id */
@@ -3460,14 +3433,6 @@ function dropSpot(
 let thumbRoot: Node | null = null;
 let selectionObserver: MutationObserver | null = null;
 
-/** The pages an action on `page` applies to: the selection if `page` is in
- *  it, otherwise just that page */
-function actionPages(tab: Tab, page: number): number[] {
-  return tab.pageSel?.has(page) && tab.pageSel.size > 1
-    ? [...tab.pageSel].sort((a, b) => a - b)
-    : [page];
-}
-
 function setPageSelection(tab: Tab, pages: Iterable<number> | null) {
   const next = new Set(pages ?? []);
   tab.pageSel = next.size ? next : undefined;
@@ -3522,19 +3487,9 @@ function paintPageSelection() {
 
 /** Ctrl/Cmd+click and Shift+click on a thumbnail */
 function selectWithClick(tab: Tab, page: number, e: PointerEvent) {
-  const current = (tab.page.current || 1) - 1;
-  const sel = new Set(tab.pageSel ?? [current]);
-  if (e.shiftKey) {
-    const from = tab.pageAnchor ?? current;
-    const [a, b] = from < page ? [from, page] : [page, from];
-    if (!(e.ctrlKey || e.metaKey)) sel.clear();
-    for (let i = a; i <= b; i++) sel.add(i);
-  } else {
-    if (sel.has(page) && sel.size > 1) sel.delete(page);
-    else sel.add(page);
-    tab.pageAnchor = page;
-  }
-  setPageSelection(tab, sel);
+  const { selection, anchor } = selectPage(tab, page, e);
+  if (!e.shiftKey) tab.pageAnchor = anchor;
+  setPageSelection(tab, selection);
 }
 
 /** The right-click menu for a page thumbnail (or the selected pages) */
