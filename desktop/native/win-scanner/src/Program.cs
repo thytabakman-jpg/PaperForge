@@ -23,7 +23,14 @@ namespace Paperwing.Scan;
 internal static class Program
 {
     /// <summary>Listing reports what it found by then</summary>
+    // The x86 process may need to initialize both TWAIN managers and load
+    // legacy drivers on a cold Windows start. Keep the deadline below the
+    // desktop's 45-second query watchdog while retaining the x64 budget.
+#if TWAIN32
+    private static readonly TimeSpan ListTimeout = TimeSpan.FromSeconds(25);
+#else
     private static readonly TimeSpan ListTimeout = TimeSpan.FromSeconds(12);
+#endif
     private static readonly TimeSpan CapsTimeout = TimeSpan.FromSeconds(45);
 
     private static int Main(string[] args)
@@ -101,8 +108,9 @@ internal static class Program
                 {
                     results[i] = driver.List();
                 }
-                catch (Exception)
+                catch (Exception e)
                 {
+                    Console.Error.WriteLine($"Scanner listing ({driver.IdPrefix}): {e.GetType().Name}: {e.Message}");
                     // A driver family that isn't there (no WIA service, no
                     // TWAIN manager) just has no scanners
                     results[i] = new List<ScannerInfo>();
@@ -114,7 +122,9 @@ internal static class Program
             return t;
         }).ToList();
         var deadline = DateTime.UtcNow + ListTimeout;
-        foreach (var t in threads) t.Join(Max(TimeSpan.Zero, deadline - DateTime.UtcNow));
+        foreach (var t in threads)
+            if (!t.Join(Max(TimeSpan.Zero, deadline - DateTime.UtcNow)))
+                Console.Error.WriteLine($"Scanner listing deadline exceeded: {t.Name}");
         var scanners = results.Where(r => r != null).SelectMany(r => r!).ToList();
         DeviceKey.Assign(scanners);
         output.Emit(new Dictionary<string, object?>

@@ -1111,9 +1111,32 @@ sections.ids = async () => {
 
 sections.pages = async () => {
   const rot = await rotated(join(DOCS, 'Turned pages.pdf'));
+  // Signing an image-only page needs a raster PDF, not a separate Chrome
+  // installation. Generate a reproducible scan-like image with the already
+  // used PNG and PDF libraries; keep the independent signing checks below.
   const scan = join(DOCS, 'Scanned.pdf');
-  spawnSync(process.execPath, [join(here, 'make-scan-fixture.mjs'), scan, '1']);
-  spawnSync(process.execPath, [join(here, 'make-form-fixture.mjs'), DOCS]);
+  const png = new PNG({ width: 1700, height: 2200 });
+  let seed = 1;
+  for (let y = 0; y < png.height; y++) {
+    for (let x = 0; x < png.width; x++) {
+      seed = (seed * 16807) % 2147483647;
+      const line = y > 250 && y < 1650 && y % 44 < 7;
+      const ink = line && x > 140 && x < 1510 && x % 75 < 49;
+      const shade = (ink ? 45 : 241) + (seed % 13) - 6;
+      png.data.set([shade, shade, shade, 255], (y * png.width + x) * 4);
+    }
+  }
+  const scanDoc = await PDFDocument.create();
+  const image = await scanDoc.embedPng(PNG.sync.write(png));
+  scanDoc.addPage([612, 792]).drawImage(image, {
+    x: 0, y: 0, width: 612, height: 792,
+  });
+  writeFileSync(scan, await scanDoc.save());
+  const forms = spawnSync(process.execPath, [join(here, 'make-form-fixture.mjs'), DOCS], {
+    encoding: 'utf8',
+  });
+  if (forms.error || forms.status !== 0)
+    throw new Error(`Form fixture generation failed: ${forms.error ?? forms.stderr ?? forms.status}`);
   const form = join(DOCS, 'Form - filled in.pdf');
   const cases = [
     {

@@ -33,7 +33,7 @@ jobs:
         run: npm ci
 
       - name: Verify release ownership contract
-        run: node --test scripts/release.test.mjs
+        run: node --test scripts/release.test.mjs desktop/tests/release-qualification.test.mjs
 
       - name: Typecheck
         run: npx tsc --noEmit

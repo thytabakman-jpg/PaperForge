@@ -80,6 +80,8 @@ for (const [label, exe, prefix] of [
     before(async () => {
       const r = await runHelper(exe, ['list']);
       console.log(`${label} list (${r.ms} ms):`, JSON.stringify(r.lines));
+      if (r.stderr) console.log(`${label} listing diagnostics:`, r.stderr);
+      assert.equal(r.code, 0, `${label} listing exit code: ${r.stderr}`);
       scanner = r.lines[0]?.scanners?.find(
         (s) => s.id.startsWith(prefix) && /TWAIN Working Group/i.test(s.make)
       );
