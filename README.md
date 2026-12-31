@@ -68,3 +68,21 @@ PaperForge retains upstream source history and authorship. The inherited Paperwi
 For upstream product documentation, consult [Paperwing](https://github.com/rohanvijaykumar/paperwing) or [BentoPDF documentation](https://www.bentopdf.com/docs). The [pre-cleanup PaperForge revision](https://github.com/thytabakman-jpg/PaperForge/tree/3da7685584c1c87bdb3ec75ea6803684b1fc44fe) preserves the earlier inherited documentation and development records. Upstream hosting guides do not describe a supported PaperForge deployment.
 
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+<!-- REPOSITORY-DIRECTORY:START -->
+## Repository directory
+
+This directory is synchronized from a private registry. Follow each repository's own instructions for authoritative sources and release procedures.
+
+| Repository | Purpose |
+|---|---|
+| [`AI-Conversation-Exporter`](https://github.com/thytabakman-jpg/AI-Conversation-Exporter) | Conversation export utilities |
+| [`Local-File-Renamer`](https://github.com/thytabakman-jpg/Local-File-Renamer) | Local file renaming |
+| [`PaperForge`](https://github.com/thytabakman-jpg/PaperForge) | Document tooling |
+| [`Personal-Tools`](https://github.com/thytabakman-jpg/Personal-Tools) | Drawing Library and personal tools |
+| [`Take-2`](https://github.com/thytabakman-jpg/Take-2) | Earlier Take generation |
+| [`Take-3`](https://github.com/thytabakman-jpg/Take-3) | Earlier Take generation |
+| [`Take-4`](https://github.com/thytabakman-jpg/Take-4) | Earlier Take generation |
+| [`Take-5`](https://github.com/thytabakman-jpg/Take-5) | Working ICC controller |
+
+<!-- REPOSITORY-DIRECTORY:END -->
