@@ -8,9 +8,11 @@ Understand the existing file and subsystem responsibilities before changing them
 
 The pinned Paperwing source is the functional reference. Retain its features, safety boundaries, cross-platform behaviour, native helpers, licensing and authorship. Use the actual [Take-5](https://github.com/thytabakman-jpg/Take-5) Goal, Architecture, Repair and Consolidate/Compile procedures where available; mark incomplete execution or validation as open rather than substituting a claim of certification. Keep changes narrowly scoped and reversible, preserve existing regression tests, and verify changed behaviour against the inherited baseline before qualification. Build, testing and release serve this objective; they do not replace it.
 
-## Inherited Paperwing contribution guidance
+## Inherited Paperwing contribution guidance (historical reference)
 
-# Contributing to Paperwing
+The following upstream instructions are preserved for provenance and compatibility. For PaperForge contributions, the governing improvement objective above and current PaperForge architecture, security and build documentation take precedence where instructions differ. References below to Paperwing issue trackers, release identity or strict upstream editing restrictions are not PaperForge operating rules.
+
+### Original Paperwing contribution guidance
 
 Thanks for helping make Paperwing better! Bug reports, ideas, documentation fixes and pull requests
 are all welcome.
