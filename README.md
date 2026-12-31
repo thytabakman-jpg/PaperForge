@@ -27,6 +27,10 @@ See the [PaperForge changes under Unreleased](CHANGELOG.md#unreleased) for the d
 - Convert documents and images, extract content, organize pages, compress, repair and protect PDFs.
 - Use the searchable tool catalogue for the available tools; the catalogue is maintained in code rather than replicated in a static list.
 
+## AI navigation and project boundaries
+
+PaperForge's own [architecture](docs/ARCHITECTURE.md), [build instructions](docs/BUILDING.md) and [security policy](SECURITY.md) govern changes here. Its upstream PDF engines are dependencies, not alternative PaperForge release authorities. For other repositories and shared project routing, use the [portfolio routing map](https://github.com/thytabakman-jpg/Research-System/blob/main/portfolio-operations/README.md#repository-routing). This public-facing link is not an inventory of private repositories. Development workflow artifacts are not qualified releases; verify the exact source revision and release evidence before distributing a build.
+
 ## Documentation
 
 | Topic | Reference |
