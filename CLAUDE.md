@@ -4,6 +4,10 @@
 
 Start at [README.md](README.md) and [Knowledge Web.md](Knowledge%20Web.md). Follow the linked governing documents, read only relevant source, and preserve the existing owners rather than creating duplicate instructions.
 
+## Contextual navigation rule
+
+When an instruction names an existing source file, procedure, test, owner, or evidence register, link it directly to its canonical destination at the point of use. Prefer the exact file or heading anchor over a general repository homepage. Repeating a verified link is fine; copying governing rules into this guide is not. Preserve existing authority, privacy, and execution boundaries. Verify paths and anchors before marking navigation work complete.
+
 ## Task entry
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): Component ownership.
 - [docs/BUILDING.md](docs/BUILDING.md): Build and tests.
